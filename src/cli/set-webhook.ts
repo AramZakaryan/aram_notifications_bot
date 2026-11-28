@@ -1,4 +1,4 @@
-import { getWebhookSecret, webhookPath } from './webhook-config.ts';
+import { getWebhookSecret, webhookPath } from '../config/webhook.ts';
 
 async function registerWebhook() {
   const token = process.env.TELEGRAM_BOT_TOKEN?.trim();

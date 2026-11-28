@@ -1,5 +1,5 @@
 import { startHttpServer } from './presentation/http-server.ts';
-import { getWebhookSecret } from './webhook-config.ts';
+import { getWebhookSecret } from './config/webhook.ts';
 
 const port = Number(process.env.PORT ?? 4400);
 const server = await startHttpServer(port, getWebhookSecret());
