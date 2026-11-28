@@ -1,15 +1,14 @@
 # Project instructions
 
-This is a Telegram bot running on Node.js 24 or later.
+This Telegram bot runs on Node.js 24 or later. Run `npm start` to start the Hono server on `127.0.0.1`. The default port is 4400. Set `PORT` to override it.
 
-- `npm start` starts the bot and its Hono server. The bot checks Telegram immediately, then waits three seconds after each check. Press Ctrl+C to stop both.
-- `GET /health` returns HTTP 200 with `{"status":"ok"}`. The server listens on `127.0.0.1` and uses port `3000` unless `PORT` is set.
-- `npm run check` runs the TypeScript compiler without emitting files. Run it after changing source files. Use mocked Telegram responses when verifying message handling.
-- Read `TELEGRAM_BOT_TOKEN` from the environment or the local `.env` file. Keep tokens out of source control and logs.
+- `GET /health` returns `{"status":"ok"}`.
+- `GET /echo?text=hello` returns `{"text":"hello"}`.
+- `POST /telegram/webhook` verifies the Telegram secret header and logs each valid Telegram update as formatted JSON.
+- Run `npm run check` after changing TypeScript sources. Verify delivery with synthetic updates.
 
-## Architecture
+## Webhook setup
 
-- **Presentation** (`src/presentation/`) runs the polling loop, handles terminal output, and defines the HTTP health endpoint.
-- **Application** (`src/application/`) owns the use case: read new messages, form the reply, and confirm updates after processing. It receives the operations it needs as arguments and has no direct dependency on Telegram, terminal output, or timers.
-- **Adapters** (`src/adapters/`) translate between the application's data and the Telegram Bot API. Keep HTTP requests, Telegram field names, and offset arithmetic here.
-- **Composition root** (`src/index.ts`) reads configuration and wires these parts together.
+Set `TELEGRAM_WEBHOOK_SECRET` in the local environment or ignored `.env` file. Use a random secret of up to 256 letters, digits, underscores or hyphens. Keep the secret and bot token out of source control and logs.
+
+Once the server and its public HTTPS tunnel are ready, set `PUBLIC_BASE_URL` to the public origin (including its external port) and `TELEGRAM_BOT_TOKEN` to the bot token. Run `npm run webhook:set` once to register the endpoint. Repeat when the address or secret changes. Starting the server does not register the webhook.

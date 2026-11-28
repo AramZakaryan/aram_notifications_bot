@@ -12,6 +12,7 @@
     "dev": "node --watch --env-file-if-exists=.env src/index.ts",
     "dev:inspect": "node --inspect --watch --env-file-if-exists=.env src/index.ts",
     "dev:inspect:brk": "node --inspect-brk --watch --env-file-if-exists=.env src/index.ts",
+    "webhook:set": "node --env-file-if-exists=.env src/set-webhook.ts",
     "check": "tsc --noEmit"
   },
   "dependencies": {
