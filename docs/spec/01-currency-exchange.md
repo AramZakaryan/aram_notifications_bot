@@ -153,8 +153,8 @@ Happy to help! Choose a command:
 
 Create three user-facing sequence diagrams with Archify:
 
-- [Greeting](../use-cases/user/uc-start-greeting.html) — show the response to `/start` with and without a first name.
-- [Currency conversion](../use-cases/user/uc-convert-currency.html) — show a successful conversion, matching currencies, invalid input, an unknown currency and an unavailable rate service.
-- [Unrecognized message](../use-cases/user/uc-unrecognized-message.html) — show how ordinary text, unknown commands and messages without text lead to the command list.
+- [Greeting](../use-cases/user/uc-start-greeting.png) — show the response to `/start` with and without a first name.
+- [Currency conversion](../use-cases/user/uc-convert-currency.png) — show a successful conversion, matching currencies, invalid input, an unknown currency and an unavailable rate service.
+- [Unrecognized message](../use-cases/user/uc-unrecognized-message.png) — show how ordinary text, unknown commands and messages without text lead to the command list.
 
-Show the user and the bot as the two participants. For each diagram, deliver the editable Archify JSON, standalone HTML and PNG with the same basename in `docs/use-cases/user/`.
+Show the user and the bot as the two participants. For each diagram, deliver the editable Archify JSON and PNG with the same basename in `docs/use-cases/user/`.

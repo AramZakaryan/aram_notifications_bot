@@ -1,0 +1,83 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Webhook registration CLI · Components (current)",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1180,
+      555
+    ],
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "components": [
+    {
+      "id": "cli",
+      "type": "backend",
+      "label": "Registration command",
+      "sublabel": "Validates token and HTTPS origin",
+      "pos": [
+        60,
+        230
+      ],
+      "size": [
+        235,
+        78
+      ]
+    },
+    {
+      "id": "config",
+      "type": "backend",
+      "label": "Webhook configuration",
+      "sublabel": "Validates secret and defines path",
+      "pos": [
+        490,
+        65
+      ],
+      "size": [
+        235,
+        78
+      ]
+    },
+    {
+      "id": "telegram",
+      "type": "external",
+      "label": "Telegram Bot API",
+      "sublabel": "Registers message updates",
+      "pos": [
+        900,
+        230
+      ],
+      "size": [
+        235,
+        78
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "cli",
+      "to": "config",
+      "label": "Reads path and secret"
+    },
+    {
+      "from": "cli",
+      "to": "telegram",
+      "label": "HTTPS setWebhook"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Registration CLI · Node.js",
+      "wraps": [
+        "cli",
+        "config"
+      ],
+      "pad": 25
+    }
+  ]
+}

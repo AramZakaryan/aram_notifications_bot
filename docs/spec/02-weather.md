@@ -158,8 +158,8 @@ Happy to help! Choose a command:
 
 ## 9. Use case diagrams
 
-Use Archify to add the [weather lookup](../use-cases/user/uc-get-weather.html) sequence diagram. Show the response for each outcome: current conditions, a missing city name, an unknown city and an unavailable weather service (including an invalid API key).
+Use Archify to add the [weather lookup](../use-cases/user/uc-get-weather.png) sequence diagram. Show the response for each outcome: current conditions, a missing city name, an unknown city and an unavailable weather service (including an invalid API key).
 
-Update the existing [greeting](../use-cases/user/uc-start-greeting.html) and [command list](../use-cases/user/uc-unrecognized-message.html) diagrams to include `/weather` alongside `/convert`.
+Update the existing [greeting](../use-cases/user/uc-start-greeting.png) and [command list](../use-cases/user/uc-unrecognized-message.png) diagrams to include `/weather` alongside `/convert`.
 
-Show the user and the bot as the two participants. For each diagram, deliver the editable Archify JSON, standalone HTML and PNG with the same basename in `docs/use-cases/user/`.
+Show the user and the bot as the two participants. For each diagram, deliver the editable Archify JSON and PNG with the same basename in `docs/use-cases/user/`.

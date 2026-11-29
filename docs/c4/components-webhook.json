@@ -1,0 +1,108 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Webhook application · Components (current)",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "viewBox": [
+      1180,
+      555
+    ],
+    "legend": {
+      "mode": "hidden"
+    }
+  },
+  "components": [
+    {
+      "id": "http",
+      "type": "backend",
+      "label": "Hono server",
+      "sublabel": "Starts the Node.js listener",
+      "pos": [
+        60,
+        235
+      ],
+      "size": [
+        235,
+        78
+      ],
+      "tag": "Presentation"
+    },
+    {
+      "id": "general",
+      "type": "backend",
+      "label": "General routes",
+      "sublabel": "GET /health and /echo",
+      "pos": [
+        475,
+        65
+      ],
+      "size": [
+        235,
+        78
+      ],
+      "tag": "Presentation"
+    },
+    {
+      "id": "webhook",
+      "type": "backend",
+      "label": "Webhook handler",
+      "sublabel": "Checks secret and update",
+      "pos": [
+        475,
+        390
+      ],
+      "size": [
+        235,
+        78
+      ],
+      "tag": "Presentation"
+    },
+    {
+      "id": "sender",
+      "type": "backend",
+      "label": "Telegram adapter",
+      "sublabel": "Sends the receipt to the chat",
+      "pos": [
+        900,
+        390
+      ],
+      "size": [
+        235,
+        78
+      ],
+      "tag": "Adapters"
+    }
+  ],
+  "connections": [
+    {
+      "from": "http",
+      "to": "general",
+      "label": "Mounts GET routes"
+    },
+    {
+      "from": "http",
+      "to": "webhook",
+      "label": "Mounts POST route"
+    },
+    {
+      "from": "webhook",
+      "to": "sender",
+      "label": "After five seconds"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Webhook application · Node.js / Hono",
+      "wraps": [
+        "http",
+        "general",
+        "webhook",
+        "sender"
+      ],
+      "pad": 25
+    }
+  ]
+}

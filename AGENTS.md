@@ -20,9 +20,9 @@ This Telegram bot runs on Node.js 24 or later. Install dependencies with `pnpm i
 | `src/cli/set-webhook.ts` | Entry point for registering the public webhook URL with Telegram. |
 | `docs/spec/` | Requirements and acceptance criteria for currency conversion and weather lookup. |
 | `docs/use-cases/user/` | Archify sequence diagrams for the user scenarios in the specifications. |
-| `docs/c4/` | Architecture diagrams covering system context, containers and deployment. |
+| `docs/c4/` | Architecture diagrams covering system context, containers, components and deployment. |
 
-Both diagram directories contain editable Archify JSON, standalone HTML and PNG previews.
+Both diagram directories contain editable Archify JSON and PNG previews with matching basenames.
 At the repository root, `package.json` defines scripts and dependencies, `pnpm-lock.yaml` pins dependency versions, `.nvmrc` selects the Node.js version, and `tsconfig.json` configures TypeScript. See `.env.example` for the environment variables used by the bot.
 
 ## Webhook setup

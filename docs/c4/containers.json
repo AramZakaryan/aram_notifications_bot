@@ -1,1 +1,180 @@
-{"schema_version": 1, "diagram_type": "architecture", "meta": {"title": "Echo Bot \u00b7 Containers", "quality_profile": "showcase", "locale": "en", "legend": {"mode": "hidden"}}, "components": [{"id": "user", "type": "external", "label": "Telegram user", "sublabel": "Writes to the bot in a chat", "tag": "Person", "pos": [60, 70], "size": [220, 82]}, {"id": "telegram", "type": "external", "label": "Telegram Bot API", "sublabel": "Delivers updates and replies", "tag": "External system", "pos": [60, 295], "size": [220, 82], "brand": "telegram"}, {"id": "bot", "type": "backend", "label": "Webhook application", "sublabel": "Handles updates and echoes text", "tag": "Container \u00b7 Node.js / Hono", "pos": [700, 295], "size": [220, 82]}], "connections": [{"id": "chat", "from": "user", "to": "telegram", "label": "Chats via Telegram", "fromSide": "bottom", "toSide": "top", "labelAt": [170, 221]}, {"id": "update", "from": "telegram", "to": "bot", "label": "HTTPS POST /telegram/webhook"}, {"id": "reply", "from": "bot", "to": "telegram", "label": "HTTPS sendMessage", "fromSide": "bottom", "toSide": "bottom"}], "boundaries": [{"kind": "region", "label": "Echo Bot \u00b7 Software system", "wraps": ["bot"], "pad": 30}]}
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Currency and weather bot · Containers (target)",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "legend": {
+      "mode": "hidden"
+    },
+    "viewBox": [
+      1220,
+      550
+    ]
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "Telegram user",
+      "sublabel": "Writes to the bot in a chat",
+      "tag": "Person",
+      "pos": [
+        55,
+        50
+      ],
+      "size": [
+        220,
+        82
+      ]
+    },
+    {
+      "id": "telegram",
+      "type": "external",
+      "label": "Telegram Bot API",
+      "sublabel": "Delivers updates and replies",
+      "tag": "External system",
+      "pos": [
+        55,
+        300
+      ],
+      "size": [
+        220,
+        82
+      ],
+      "brand": "telegram"
+    },
+    {
+      "id": "bot",
+      "type": "backend",
+      "label": "Webhook application",
+      "sublabel": "Currency and weather commands",
+      "tag": "Container · Node.js / Hono",
+      "pos": [
+        505,
+        300
+      ],
+      "size": [
+        220,
+        82
+      ]
+    },
+    {
+      "id": "rates",
+      "type": "external",
+      "label": "Frankfurter",
+      "sublabel": "Exchange rates",
+      "pos": [
+        960,
+        160
+      ],
+      "size": [
+        215,
+        70
+      ]
+    },
+    {
+      "id": "weather",
+      "type": "external",
+      "label": "WeatherAPI.com",
+      "sublabel": "Current conditions",
+      "pos": [
+        960,
+        400
+      ],
+      "size": [
+        215,
+        70
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "backend",
+      "label": "Registration CLI",
+      "sublabel": "Node.js · on demand",
+      "pos": [
+        505,
+        50
+      ],
+      "size": [
+        215,
+        70
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "chat",
+      "from": "user",
+      "to": "telegram",
+      "label": "Chats via Telegram",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        170,
+        221
+      ]
+    },
+    {
+      "id": "update",
+      "from": "telegram",
+      "to": "bot",
+      "label": "HTTPS webhook",
+      "labelAt": [
+        455,
+        334
+      ]
+    },
+    {
+      "id": "reply",
+      "from": "bot",
+      "to": "telegram",
+      "label": "HTTPS sendMessage",
+      "fromSide": "bottom",
+      "toSide": "bottom"
+    },
+    {
+      "from": "bot",
+      "to": "rates",
+      "label": "HTTPS rate lookup"
+    },
+    {
+      "from": "bot",
+      "to": "weather",
+      "label": "HTTPS current.json"
+    },
+    {
+      "from": "cli",
+      "to": "telegram",
+      "label": "HTTPS setWebhook"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Bot software system",
+      "wraps": [
+        "cli",
+        "bot"
+      ],
+      "pad": 30
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Current implementation",
+      "items": [
+        "Each new text message receives a receipt after five seconds."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Specified commands",
+      "items": [
+        "/start greets the user. /convert converts an amount and /weather reports current conditions. Other messages receive help listing /convert and /weather."
+      ]
+    }
+  ]
+}

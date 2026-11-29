@@ -1,1 +1,146 @@
-{"schema_version": 1, "diagram_type": "architecture", "meta": {"title": "Echo Bot \u00b7 System context", "quality_profile": "showcase", "locale": "en", "legend": {"mode": "hidden"}}, "components": [{"id": "user", "type": "external", "label": "Telegram user", "sublabel": "Writes to the bot in a chat", "tag": "Person", "pos": [60, 70], "size": [220, 82]}, {"id": "telegram", "type": "external", "label": "Telegram Bot API", "sublabel": "Delivers updates and replies", "tag": "External system", "pos": [60, 295], "size": [220, 82], "brand": "telegram"}, {"id": "bot", "type": "backend", "label": "Echo Bot", "sublabel": "Echoes incoming text", "tag": "Software system", "pos": [700, 295], "size": [220, 82]}], "connections": [{"id": "chat", "from": "user", "to": "telegram", "label": "Chats via Telegram", "fromSide": "bottom", "toSide": "top", "labelAt": [170, 221]}, {"id": "update", "from": "telegram", "to": "bot", "label": "Delivers chat messages"}, {"id": "reply", "from": "bot", "to": "telegram", "label": "Sends echo replies", "fromSide": "bottom", "toSide": "bottom"}]}
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Currency and weather bot · System context (target)",
+    "quality_profile": "showcase",
+    "locale": "en",
+    "legend": {
+      "mode": "hidden"
+    },
+    "viewBox": [
+      1220,
+      550
+    ]
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "Telegram user",
+      "sublabel": "Writes to the bot in a chat",
+      "tag": "Person",
+      "pos": [
+        55,
+        50
+      ],
+      "size": [
+        220,
+        82
+      ]
+    },
+    {
+      "id": "telegram",
+      "type": "external",
+      "label": "Telegram Bot API",
+      "sublabel": "Delivers updates and replies",
+      "tag": "External system",
+      "pos": [
+        55,
+        300
+      ],
+      "size": [
+        220,
+        82
+      ],
+      "brand": "telegram"
+    },
+    {
+      "id": "bot",
+      "type": "backend",
+      "label": "Telegram bot",
+      "sublabel": "Currency and weather commands",
+      "tag": "Software system",
+      "pos": [
+        505,
+        300
+      ],
+      "size": [
+        220,
+        82
+      ]
+    },
+    {
+      "id": "rates",
+      "type": "external",
+      "label": "Frankfurter",
+      "sublabel": "Exchange rates",
+      "pos": [
+        960,
+        160
+      ],
+      "size": [
+        215,
+        70
+      ]
+    },
+    {
+      "id": "weather",
+      "type": "external",
+      "label": "WeatherAPI.com",
+      "sublabel": "Current conditions",
+      "pos": [
+        960,
+        400
+      ],
+      "size": [
+        215,
+        70
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "chat",
+      "from": "user",
+      "to": "telegram",
+      "label": "Chats via Telegram",
+      "fromSide": "bottom",
+      "toSide": "top",
+      "labelAt": [
+        170,
+        221
+      ]
+    },
+    {
+      "id": "update",
+      "from": "telegram",
+      "to": "bot",
+      "label": "Delivers updates"
+    },
+    {
+      "id": "reply",
+      "from": "bot",
+      "to": "telegram",
+      "label": "Sends replies",
+      "fromSide": "bottom",
+      "toSide": "bottom"
+    },
+    {
+      "from": "bot",
+      "to": "rates",
+      "label": "Exchange rate"
+    },
+    {
+      "from": "bot",
+      "to": "weather",
+      "label": "Weather by city"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Current implementation",
+      "items": [
+        "Each new text message receives a receipt after five seconds."
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Specified commands",
+      "items": [
+        "/start greets the user. /convert converts an amount and /weather reports current conditions. Other messages receive help listing /convert and /weather."
+      ]
+    }
+  ]
+}
