@@ -1,0 +1,104 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Converting currency (/convert)",
+    "locale": "en",
+    "viewBox": [
+      860,
+      530
+    ],
+    "column_fit": "spread",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "User"
+    },
+    {
+      "id": "bot",
+      "type": "backend",
+      "label": "Telegram bot"
+    }
+  ],
+  "segments": [
+    {
+      "from": 162,
+      "to": 201,
+      "label": "Command"
+    },
+    {
+      "from": 210,
+      "to": 439,
+      "label": "One outcome"
+    }
+  ],
+  "messages": [
+    {
+      "id": "message-1",
+      "from": "user",
+      "to": "bot",
+      "y": 184,
+      "label": "/convert <amount> <from> <to>",
+      "variant": "default",
+      "note": "/convert <amount> <source currency> <target currency>"
+    },
+    {
+      "id": "message-2",
+      "from": "bot",
+      "to": "user",
+      "y": 232,
+      "label": "Invalid input: show format and example",
+      "variant": "return",
+      "note": "🤔 I couldn't understand the request.\nFormat: /convert <amount> <source currency> <target currency>\nExample: /convert 100 USD EUR"
+    },
+    {
+      "id": "message-3",
+      "from": "bot",
+      "to": "user",
+      "y": 279,
+      "label": "Unknown currency: identify code and show format",
+      "variant": "return",
+      "note": "❌ Unknown currency (XXX).\nFormat: /convert <amount> <source currency> <target currency>\nExample: /convert 100 USD EUR"
+    },
+    {
+      "id": "message-4",
+      "from": "bot",
+      "to": "user",
+      "y": 327,
+      "label": "Same currencies: return the amount at rate 1",
+      "variant": "return",
+      "note": "Same amount in the target currency, at a rate of 1"
+    },
+    {
+      "id": "message-5",
+      "from": "bot",
+      "to": "user",
+      "y": 374,
+      "label": "Rate available: return amount, rate and date",
+      "variant": "return",
+      "note": "💱 100 USD = 89.318 EUR\nExchange rate on 2026-11-10: 1 USD = 0.89318 EUR"
+    },
+    {
+      "id": "message-6",
+      "from": "bot",
+      "to": "user",
+      "y": 422,
+      "label": "Service unavailable: ask to try again later",
+      "variant": "return",
+      "note": "⚠️ The exchange rate service is unavailable. Please try again later."
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Command behavior",
+      "items": [
+        "Ignore extra spaces and letter case. Accept decimal points or commas. Group example: /convert@MyBot 12,5 EUR RUB",
+        "Amount must be positive. Group thousands and round the converted amount to at most four decimal places. Use the provider's rate date."
+      ]
+    }
+  ]
+}

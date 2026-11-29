@@ -1,0 +1,76 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Greeting a user (/start)",
+    "locale": "en",
+    "viewBox": [
+      860,
+      530
+    ],
+    "column_fit": "spread",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "User"
+    },
+    {
+      "id": "bot",
+      "type": "backend",
+      "label": "Telegram bot"
+    }
+  ],
+  "segments": [
+    {
+      "from": 162,
+      "to": 201,
+      "label": "Command"
+    },
+    {
+      "from": 281,
+      "to": 439,
+      "label": "One greeting"
+    }
+  ],
+  "messages": [
+    {
+      "id": "message-1",
+      "from": "user",
+      "to": "bot",
+      "y": 184,
+      "label": "/start",
+      "variant": "default",
+      "note": "/start"
+    },
+    {
+      "id": "message-2",
+      "from": "bot",
+      "to": "user",
+      "y": 303,
+      "label": "With a first name: Hi, Anya!",
+      "variant": "return",
+      "note": "👋 Hi, Anya! I can convert currencies and show you the current weather.\nTry one of these commands:\n/convert 100 USD EUR\n/weather Paris"
+    },
+    {
+      "id": "message-3",
+      "from": "bot",
+      "to": "user",
+      "y": 422,
+      "label": "Without a first name: Hi!",
+      "variant": "return",
+      "note": "👋 Hi! I can convert currencies and show you the current weather.\nTry one of these commands:\n/convert 100 USD EUR\n/weather Paris"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Command behavior",
+      "items": [
+        "Also accepts /START and /start@MyBot."
+      ]
+    }
+  ]
+}

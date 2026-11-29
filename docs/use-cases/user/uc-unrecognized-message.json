@@ -1,0 +1,85 @@
+{
+  "schema_version": 1,
+  "diagram_type": "sequence",
+  "meta": {
+    "title": "Helping a user choose a command",
+    "locale": "en",
+    "viewBox": [
+      860,
+      530
+    ],
+    "column_fit": "spread",
+    "quality_profile": "showcase"
+  },
+  "participants": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "User"
+    },
+    {
+      "id": "bot",
+      "type": "backend",
+      "label": "Telegram bot"
+    }
+  ],
+  "segments": [
+    {
+      "from": 162,
+      "to": 360,
+      "label": "Any one input"
+    },
+    {
+      "from": 400,
+      "to": 439,
+      "label": "Bot reply"
+    }
+  ],
+  "messages": [
+    {
+      "id": "message-1",
+      "from": "user",
+      "to": "bot",
+      "y": 184,
+      "label": "Ordinary text, e.g. hello",
+      "variant": "default",
+      "note": "hello"
+    },
+    {
+      "id": "message-2",
+      "from": "user",
+      "to": "bot",
+      "y": 263,
+      "label": "Unknown command, e.g. /foo",
+      "variant": "default",
+      "note": "/foo"
+    },
+    {
+      "id": "message-3",
+      "from": "user",
+      "to": "bot",
+      "y": 343,
+      "label": "Sticker or photo",
+      "variant": "default",
+      "note": "Sticker or photo"
+    },
+    {
+      "id": "message-4",
+      "from": "bot",
+      "to": "user",
+      "y": 422,
+      "label": "List /convert and /weather",
+      "variant": "return",
+      "note": "Happy to help! Choose a command:\n/convert <amount> <source currency> <target currency>\n— convert currencies, e.g. /convert 100 USD EUR\n/weather <city> — current weather, e.g. /weather Paris"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Message handling",
+      "items": [
+        "Only new messages receive this reply. Edits are ignored."
+      ]
+    }
+  ]
+}
