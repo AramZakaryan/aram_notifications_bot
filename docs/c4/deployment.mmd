@@ -1,0 +1,30 @@
+---
+title: MacBook deployment · Current ingress and planned APIs
+---
+flowchart LR
+    subgraph boundary0["Telegram infrastructure"]
+        telegram["Telegram Bot API<br/>Delivers message updates"]:::external
+    end
+    subgraph boundary1["Tailscale infrastructure"]
+        relay["Tailscale Funnel<br/>Public ingress · TCP 8443"]:::inside
+    end
+    subgraph boundary2["MacBook · macOS"]
+        register["Webhook setup CLI<br/>Node.js · runs on demand"]:::inside
+        daemon["tailscaled<br/>Local proxy · terminates TLS"]:::inside
+        bot["Hono bot server<br/>Node.js · 127.0.0.1:4400"]:::inside
+    end
+    rates["Frankfurter<br/>Planned · exchange rates"]:::external
+    weather["WeatherAPI.com<br/>Planned · current weather"]:::external
+    telegram -->|"HTTPS POST /telegram/webhook"| relay
+    relay -->|"Encrypted tunnel"| daemon
+    daemon -->|"HTTP over loopback"| bot
+    register -.->|"HTTPS setWebhook"| telegram
+    bot -->|"HTTPS rate lookup"| rates
+    bot -->|"HTTPS weather"| weather
+    note0["Outbound requests<br/>The bot sends replies to Telegram via HTTPS<br/>sendMessage. The planned currency and<br/>weather requests originate from the same bot<br/>process."]:::annotation
+    bot -.- note0
+    note1["Provider credentials<br/>Frankfurter requires no API key.<br/>WeatherAPI.com requires a key held in the<br/>bot environment."]:::annotation
+    bot -.- note1
+    classDef inside fill:#e5f2ff,stroke:#39749b,color:#122c40
+    classDef external fill:#f3f5f7,stroke:#77838e,color:#25313a
+    classDef annotation fill:#fffbed,stroke:#ae9d63,color:#443d24

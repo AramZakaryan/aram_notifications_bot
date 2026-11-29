@@ -1,0 +1,20 @@
+---
+title: Converting currency (/convert)
+---
+sequenceDiagram
+    actor U as User
+    participant B as Telegram bot
+    U->>B: /convert #60;amount#62; #60;source currency#62; #60;target currency#62;
+    alt Invalid arguments
+        B-->>U: 🤔 I couldn't understand the request.<br/>Format: /convert #60;amount#62; #60;source currency#62; #60;target currency#62;<br/>Example: /convert 100 USD EUR
+    else Unknown currency
+        B-->>U: ❌ Unknown currency (XXX).<br/>Format: /convert #60;amount#62; #60;source currency#62; #60;target currency#62;<br/>Example: /convert 100 USD EUR
+    else Same currencies
+        B-->>U: Same amount in the target currency, at a rate of 1
+    else Rate available
+        B-->>U: 💱 100 USD = 89.318 EUR<br/>Exchange rate on 2026-11-10: 1 USD = 0.89318 EUR
+    else Exchange rate service unavailable
+        B-->>U: ⚠️ The exchange rate service is unavailable. Please try again later.
+    end
+    Note over U,B: Ignore extra spaces and letter case. Accept decimal points or<br/>commas. Group example: /convert@MyBot 12,5 EUR RUB
+    Note over U,B: Amount must be positive. Group thousands and round the converted<br/>amount to at most four decimal places. Use the provider's rate<br/>date.

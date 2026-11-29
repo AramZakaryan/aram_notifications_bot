@@ -1,0 +1,23 @@
+---
+title: Weather request without a queue
+---
+sequenceDiagram
+    actor U as User
+    participant P as Presentation
+    participant A as Application (getWeather)
+    participant T as Telegram adapter
+    participant W as Weather adapter
+    participant F as WeatherAPI.com
+    U->>P: /weather Paris
+    P->>P: Read city and chatId from the message
+    P->>T: sendChatAction(chatId, "typing")
+    T-->>U: Bot is typing…
+    P->>A: getWeather({ city: "Paris" })
+    A->>W: getCurrent("Paris")
+    W->>F: GET /v1/current.json?q=Paris
+    F-->>W: Current conditions (JSON)
+    W-->>A: Weather data
+    A-->>P: Weather result
+    P->>P: text = formatWeatherReply(result)
+    P->>T: sendMessage(chatId, text)
+    T-->>U: Paris, France · 18 °C · Clear

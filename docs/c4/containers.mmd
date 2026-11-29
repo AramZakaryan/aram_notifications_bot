@@ -1,0 +1,25 @@
+---
+title: Currency and weather bot · Containers (target)
+---
+flowchart LR
+    subgraph boundary0["Bot software system"]
+        cli["Registration CLI<br/>Node.js · on demand"]:::inside
+        bot["Webhook application<br/>Container · Node.js / Hono<br/>Currency and weather commands"]:::inside
+    end
+    user["Telegram user<br/>Person<br/>Writes to the bot in a chat"]:::external
+    telegram["Telegram Bot API<br/>External system<br/>Delivers updates and replies"]:::external
+    rates["Frankfurter<br/>Exchange rates"]:::external
+    weather["WeatherAPI.com<br/>Current conditions"]:::external
+    user -->|"Chats via Telegram"| telegram
+    telegram -->|"HTTPS webhook"| bot
+    bot -->|"HTTPS sendMessage"| telegram
+    bot -->|"HTTPS rate lookup"| rates
+    bot -->|"HTTPS current.json"| weather
+    cli -->|"HTTPS setWebhook"| telegram
+    note0["Current implementation<br/>Each new text message receives a receipt<br/>after five seconds."]:::annotation
+    bot -.- note0
+    note1["Specified commands<br/>/start greets the user. /convert converts an<br/>amount and /weather reports current<br/>conditions. Other messages receive help<br/>listing /convert and /weather."]:::annotation
+    bot -.- note1
+    classDef inside fill:#e5f2ff,stroke:#39749b,color:#122c40
+    classDef external fill:#f3f5f7,stroke:#77838e,color:#25313a
+    classDef annotation fill:#fffbed,stroke:#ae9d63,color:#443d24

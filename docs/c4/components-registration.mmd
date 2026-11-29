@@ -1,0 +1,14 @@
+---
+title: Webhook registration CLI · Components (current)
+---
+flowchart LR
+    subgraph boundary0["Registration CLI · Node.js"]
+        cli["Registration command<br/>Validates token and HTTPS origin"]:::inside
+        config["Webhook configuration<br/>Validates secret and defines path"]:::inside
+    end
+    telegram["Telegram Bot API<br/>Registers message updates"]:::external
+    cli -->|"Reads path and secret"| config
+    cli -->|"HTTPS setWebhook"| telegram
+    classDef inside fill:#e5f2ff,stroke:#39749b,color:#122c40
+    classDef external fill:#f3f5f7,stroke:#77838e,color:#25313a
+    classDef annotation fill:#fffbed,stroke:#ae9d63,color:#443d24

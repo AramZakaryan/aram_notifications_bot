@@ -1,0 +1,13 @@
+---
+title: Greeting a user (/start)
+---
+sequenceDiagram
+    actor U as User
+    participant B as Telegram bot
+    U->>B: /start
+    alt First name available
+        B-->>U: 👋 Hi, Anya! I can convert currencies and show you the current weather.<br/>Try one of these commands:<br/>/convert 100 USD EUR<br/>/weather Paris
+    else No first name
+        B-->>U: 👋 Hi! I can convert currencies and show you the current weather.<br/>Try one of these commands:<br/>/convert 100 USD EUR<br/>/weather Paris
+    end
+    Note over U,B: Also accepts /START and /start@MyBot.

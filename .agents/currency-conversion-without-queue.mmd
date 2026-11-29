@@ -1,0 +1,27 @@
+---
+title: Currency conversion without a queue
+---
+sequenceDiagram
+    actor U as User
+    participant P as Presentation
+    participant A as Application (convertCurrency)
+    participant T as Telegram adapter
+    participant R as Exchange rate adapter
+    participant F as Frankfurter
+    U->>P: /convert 100 USD EUR
+    P->>T: sendChatAction(chatId, "typing")
+    T-->>U: Bot is typing…
+    P->>A: convertCurrency(100, "USD", "EUR")
+    alt Source and target currencies match
+        A->>A: Use an exchange rate of 1
+    else Different currencies (USD to EUR)
+        A->>R: getRate("USD", "EUR")
+        R->>F: GET /v2/rate/usd/eur
+        F-->>R: Rate and effective date (JSON)
+        R-->>A: 0.89318 on 2026-11-10
+    end
+    A->>A: Multiply the amount by the rate
+    A-->>P: Conversion result
+    P->>P: text = formatCurrencyReply(result)
+    P->>T: sendMessage(chatId, text)
+    T-->>U: 100 USD = 89.318 EUR<br/>Exchange rate on 2026-11-10: 1 USD = 0.89318 EUR

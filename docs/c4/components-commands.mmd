@@ -1,0 +1,20 @@
+---
+title: Webhook application · Command components (target)
+---
+flowchart LR
+    subgraph boundary0["Webhook application · Node.js / Hono"]
+        router["Command router<br/>Presentation<br/>Routes authenticated updates"]:::inside
+        help["Greeting and help<br/>Application<br/>/start and unrecognized input"]:::inside
+        convert["Currency conversion<br/>Application<br/>Validates amount and codes"]:::inside
+        forecast["Weather lookup<br/>Application<br/>Validates the city name"]:::inside
+        rates["Exchange rate adapter<br/>Adapters<br/>Queries Frankfurter via HTTPS"]:::inside
+        weather["Weather adapter<br/>Adapters<br/>Queries WeatherAPI.com via HTTPS"]:::inside
+    end
+    router -->|"Greeting or fallback"| help
+    router -->|"/convert"| convert
+    router -->|"/weather"| forecast
+    convert -->|"Looks up rate"| rates
+    forecast -->|"Gets conditions"| weather
+    classDef inside fill:#e5f2ff,stroke:#39749b,color:#122c40
+    classDef external fill:#f3f5f7,stroke:#77838e,color:#25313a
+    classDef annotation fill:#fffbed,stroke:#ae9d63,color:#443d24
