@@ -1,0 +1,32 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "aram_notifications_bot · MacBook deployment",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "viewBox": [1280, 560],
+    "views": [
+      {"id":"delivery","label":"Message delivery","focus":["telegram","relay","daemon","bot"],"note":"Telegram posts each message update to /telegram/webhook. The bot checks the secret, logs the JSON and returns HTTP 200."},
+      {"id":"registration","label":"Webhook registration","focus":["register","telegram"],"note":"Run npm run webhook:set to register the public URL and webhook secret. The CLI exits after Telegram confirms registration."}
+    ]
+  },
+  "components": [
+    {"id":"telegram","type":"external","label":"Telegram Bot API","sublabel":"Delivers message updates","pos":[80,115],"size":[215,74]},
+    {"id":"relay","type":"cloud","label":"Tailscale Funnel","sublabel":"Public ingress · TCP 8443","pos":[565,115],"size":[215,74]},
+    {"id":"register","type":"backend","label":"Webhook setup CLI","sublabel":"Node.js · runs on demand","pos":[80,385],"size":[215,74]},
+    {"id":"daemon","type":"cloud","label":"tailscaled","sublabel":"Local proxy · terminates TLS","pos":[565,385],"size":[215,74]},
+    {"id":"bot","type":"backend","label":"Hono bot server","sublabel":"Node.js · 127.0.0.1:4400","pos":[1000,385],"size":[215,74]}
+  ],
+  "boundaries": [
+    {"kind":"region","label":"Telegram infrastructure","wraps":["telegram"],"pad":22},
+    {"kind":"region","label":"Tailscale infrastructure","wraps":["relay"],"pad":22},
+    {"kind":"region","label":"MacBook · macOS","wraps":["register","daemon","bot"],"pad":24}
+  ],
+  "connections": [
+    {"from":"telegram","to":"relay","label":"HTTPS POST /telegram/webhook","variant":"emphasis"},
+    {"from":"relay","to":"daemon","labelAt":[673,282],"label":"Encrypted tunnel","variant":"emphasis"},
+    {"from":"daemon","to":"bot","label":"HTTP over loopback","variant":"emphasis"},
+    {"from":"register","to":"telegram","labelAt":[188,282],"label":"HTTPS setWebhook","variant":"dashed"}
+  ]
+}

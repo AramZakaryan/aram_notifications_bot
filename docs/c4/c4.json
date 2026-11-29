@@ -1,0 +1,366 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "aram_notifications_bot",
+    "subtitle": "C4 architecture · Telegram webhook delivery",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "views": [
+      {
+        "id": "context",
+        "label": "C1 · System context",
+        "focus": [
+          "user",
+          "platform",
+          "bot"
+        ],
+        "note": "A message sent to the bot becomes a Telegram update."
+      },
+      {
+        "id": "containers",
+        "label": "C2 · Containers and ingress",
+        "focus": [
+          "cli",
+          "api",
+          "funnel",
+          "server"
+        ],
+        "note": "The CLI registers the address once. Only the bot server is continuously running inside the bot application."
+      },
+      {
+        "id": "components",
+        "label": "C3 · Bot HTTP server components",
+        "focus": [
+          "router",
+          "handler",
+          "general"
+        ],
+        "note": "The webhook logs the full update to stdout and returns HTTP 200. Invalid input returns 400 and a wrong secret returns 403."
+      },
+      {
+        "id": "code",
+        "label": "C4 · Code · Telegram webhook handler",
+        "focus": [
+          "secret-check",
+          "parse-update",
+          "validate-id",
+          "log-update"
+        ],
+        "note": "Inside createTelegramRoutes: a wrong secret returns 403; malformed JSON or an invalid update ID returns 400. After logging, return HTTP 200."
+      }
+    ],
+    "viewBox": [
+      1390,
+      735
+    ]
+  },
+  "components": [
+    {
+      "id": "user",
+      "type": "external",
+      "label": "Telegram user",
+      "sublabel": "Person",
+      "pos": [
+        70,
+        60
+      ],
+      "size": [
+        200,
+        66
+      ]
+    },
+    {
+      "id": "platform",
+      "type": "external",
+      "label": "Telegram",
+      "sublabel": "External messaging system",
+      "pos": [
+        435,
+        60
+      ],
+      "size": [
+        200,
+        66
+      ]
+    },
+    {
+      "id": "bot",
+      "type": "backend",
+      "label": "Notification bot",
+      "sublabel": "Logs incoming messages",
+      "pos": [
+        800,
+        60
+      ],
+      "size": [
+        200,
+        66
+      ]
+    },
+    {
+      "id": "cli",
+      "type": "backend",
+      "label": "Registration CLI",
+      "sublabel": "Node.js · run on demand",
+      "pos": [
+        70,
+        200
+      ],
+      "size": [
+        200,
+        66
+      ]
+    },
+    {
+      "id": "api",
+      "type": "external",
+      "label": "Telegram Bot API",
+      "sublabel": "External system",
+      "pos": [
+        435,
+        200
+      ],
+      "size": [
+        200,
+        66
+      ]
+    },
+    {
+      "id": "funnel",
+      "type": "cloud",
+      "label": "Tailscale Funnel",
+      "sublabel": "Public HTTPS ingress · 8443",
+      "pos": [
+        800,
+        200
+      ],
+      "size": [
+        200,
+        66
+      ]
+    },
+    {
+      "id": "server",
+      "type": "backend",
+      "label": "Bot HTTP server",
+      "sublabel": "Node.js + Hono · port 4400",
+      "pos": [
+        1165,
+        200
+      ],
+      "size": [
+        200,
+        66
+      ]
+    },
+    {
+      "id": "router",
+      "type": "backend",
+      "label": "HTTP router",
+      "sublabel": "Hono · binds to loopback",
+      "pos": [
+        70,
+        340
+      ],
+      "size": [
+        200,
+        66
+      ]
+    },
+    {
+      "id": "handler",
+      "type": "backend",
+      "label": "Telegram routes",
+      "sublabel": "Verify secret and update ID",
+      "pos": [
+        435,
+        340
+      ],
+      "size": [
+        200,
+        66
+      ]
+    },
+    {
+      "id": "general",
+      "type": "backend",
+      "label": "General routes",
+      "sublabel": "Health status and query echo",
+      "pos": [
+        70,
+        480
+      ],
+      "size": [
+        200,
+        66
+      ]
+    },
+    {
+      "id": "secret-check",
+      "type": "backend",
+      "label": "context.req.header()",
+      "sublabel": "Compare with webhookSecret",
+      "pos": [
+        70,
+        625
+      ],
+      "size": [
+        200,
+        66
+      ]
+    },
+    {
+      "id": "parse-update",
+      "type": "backend",
+      "label": "context.req.json()",
+      "sublabel": "Parse the Telegram update",
+      "pos": [
+        435,
+        625
+      ],
+      "size": [
+        200,
+        66
+      ]
+    },
+    {
+      "id": "validate-id",
+      "type": "backend",
+      "label": "Number.isSafeInteger()",
+      "sublabel": "Check update.update_id",
+      "pos": [
+        800,
+        625
+      ],
+      "size": [
+        200,
+        66
+      ]
+    },
+    {
+      "id": "log-update",
+      "type": "backend",
+      "label": "console.log()",
+      "sublabel": "Print formatted update JSON",
+      "pos": [
+        1165,
+        625
+      ],
+      "size": [
+        200,
+        66
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "user-platform",
+      "from": "user",
+      "to": "platform",
+      "label": "Sends a message"
+    },
+    {
+      "id": "platform-bot",
+      "from": "platform",
+      "to": "bot",
+      "label": "Delivers update"
+    },
+    {
+      "id": "cli-api",
+      "from": "cli",
+      "to": "api",
+      "label": "HTTPS setWebhook"
+    },
+    {
+      "id": "api-funnel",
+      "from": "api",
+      "to": "funnel",
+      "label": "HTTPS POST"
+    },
+    {
+      "id": "funnel-server",
+      "from": "funnel",
+      "to": "server",
+      "label": "Loopback HTTP"
+    },
+    {
+      "id": "router-handler",
+      "from": "router",
+      "to": "handler",
+      "label": "POST /telegram/webhook"
+    },
+    {
+      "id": "router-general",
+      "from": "router",
+      "to": "general",
+      "label": "GET /health or /echo",
+      "labelAt": [
+        170,
+        440
+      ]
+    },
+    {
+      "id": "secret-check-parse-update",
+      "from": "secret-check",
+      "to": "parse-update",
+      "label": "Secret matches"
+    },
+    {
+      "id": "parse-update-validate-id",
+      "from": "parse-update",
+      "to": "validate-id",
+      "label": "JSON parsed"
+    },
+    {
+      "id": "validate-id-log-update",
+      "from": "validate-id",
+      "to": "log-update",
+      "label": "Valid update ID"
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "C1 · System context",
+      "wraps": [
+        "user",
+        "platform",
+        "bot"
+      ],
+      "pad": 20
+    },
+    {
+      "kind": "region",
+      "label": "C2 · Containers and ingress",
+      "wraps": [
+        "cli",
+        "api",
+        "funnel",
+        "server"
+      ],
+      "pad": 20
+    },
+    {
+      "kind": "region",
+      "label": "C3 · Bot HTTP server components",
+      "wraps": [
+        "router",
+        "handler",
+        "general"
+      ],
+      "pad": 20
+    },
+    {
+      "kind": "region",
+      "label": "C4 · Code · Telegram webhook handler",
+      "wraps": [
+        "secret-check",
+        "parse-update",
+        "validate-id",
+        "log-update"
+      ],
+      "pad": 20
+    }
+  ]
+}
