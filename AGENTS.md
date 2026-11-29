@@ -4,7 +4,7 @@ This Telegram bot runs on Node.js 24 or later. Run `npm start` to start the Hono
 
 - `GET /health` returns `{"status":"ok"}`.
 - `GET /echo?text=hello` returns `{"text":"hello"}`.
-- `POST /telegram/webhook` verifies the Telegram secret header and logs each valid Telegram update as formatted JSON.
+- `POST /telegram/webhook` verifies the Telegram secret header and logs each valid Telegram update as formatted JSON. For each new text message, it waits five seconds and sends `Your message received: <text>` back to the same chat using `TELEGRAM_BOT_TOKEN`.
 - Run `npm run check` after changing TypeScript sources. Verify delivery with synthetic updates.
 
 ## Webhook setup
