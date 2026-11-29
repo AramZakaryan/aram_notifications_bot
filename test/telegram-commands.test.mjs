@@ -2,12 +2,23 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createTelegramRoutes } from '../src/presentation/routes/telegram.ts';
 
-const routes = createTelegramRoutes('test-secret');
+import { TelegramDelivery } from '../src/adapters/telegram-delivery.ts';
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 const greeting = 'I can convert currencies and show you the current weather.';
 const help = 'Happy to help! Choose a command:\n/convert <amount> <source currency> <target currency> — convert currencies, e.g. /convert 100 USD EUR\n/weather <city> — current weather, e.g. /weather Paris';
 
-function fixture(t, provider) {
-  t.mock.method(console, 'log', () => {});
+function fixture(t, provider, telegram, path = ':memory:') {
+  let now = Date.now();
+  let nextId = 1;
+  const delivery = new TelegramDelivery(path, () => now);
+  t.after(() => { if (delivery.db.isOpen) delivery.db.close(); });
+  const routes = createTelegramRoutes('test-secret', delivery);
+  const logs = [];
+  for (const level of ['log', 'info', 'warn', 'error']) {
+    t.mock.method(console, level, (...args) => logs.push(JSON.stringify(args)));
+  }
   const calls = [];
   const replies = [];
   const requests = [];
@@ -16,6 +27,8 @@ function fixture(t, provider) {
     if (url.hostname === 'api.telegram.org') {
       const body = JSON.parse(init.body);
       calls.push({ method: url.pathname.split('/').pop(), body });
+      const failure = telegram?.(calls.at(-1));
+      if (failure) return failure;
       if (body.text) replies.push(body.text);
       return Response.json({ ok: true });
     }
@@ -25,7 +38,7 @@ function fixture(t, provider) {
   async function update(fields, secret = 'test-secret') {
     return routes.request('/telegram/webhook', {
       method: 'POST', headers: { 'X-Telegram-Bot-Api-Secret-Token': secret },
-      body: JSON.stringify({ update_id: 123, ...fields }),
+      body: JSON.stringify({ update_id: nextId++, ...fields }),
     });
   }
   async function message(text, extra = {}) {
@@ -34,7 +47,7 @@ function fixture(t, provider) {
     assert.equal(response.status, 200);
     return replies[count];
   }
-  return { update, message, requests, replies, calls };
+  return { update, message, requests, replies, calls, delivery, logs, advance: ms => { now += ms; }, now: () => now };
 }
 
 process.env.TELEGRAM_BOT_TOKEN = 'test';
@@ -102,4 +115,81 @@ test('weather input, location and service errors have distinct replies', async t
   try { assert.equal(await message('/weather Paris'), unavailable); }
   finally { process.env.WEATHER_API_KEY = 'test-key'; }
   assert.equal(requests.length, 2);
+});
+
+test('honors retry_after across restart and sends the saved reply once', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'telegram-retry-'));
+  const path = join(dir, 'bot.sqlite');
+  let limited = true;
+  const f = fixture(t, undefined, ({ method }) => {
+    if (method === 'sendMessage' && limited) {
+      limited = false;
+      return Response.json({ ok: false, error_code: 429, parameters: { retry_after: 7 } }, { status: 429 });
+    }
+  }, path);
+  const fields = { update_id: 80, message: { chat: { id: -42 }, message_thread_id: 3, text: '/weather Paris' } };
+  assert.equal((await f.update(fields)).status, 200);
+  assert.equal(f.replies.length, 0);
+  assert.equal((await f.update(fields)).status, 200);
+  f.delivery.db.close();
+  const resumed = new TelegramDelivery(path, f.now);
+  try {
+    f.advance(6999);
+    await resumed.flush();
+    assert.equal(f.calls.filter(c => c.method === 'sendMessage').length, 1);
+    f.advance(1);
+    await resumed.flush();
+    await resumed.flush();
+    assert.equal(await resumed.handle(80, -42, 3, async () => assert.fail('already processed')), true);
+    const sends = f.calls.filter(c => c.method === 'sendMessage');
+    assert.equal(sends.length, 2);
+    assert.deepEqual(sends[1].body, sends[0].body);
+    assert.equal(sends[1].body.message_thread_id, 3);
+    assert.equal(f.requests.length, 1);
+    assert.equal(f.replies.length, 1);
+  } finally {
+    resumed.db.close();
+    t.after(() => rmSync(dir, { recursive: true, force: true }));
+  }
+});
+
+test('coalesces overlapping and subsequent copies before weather lookup', async t => {
+  const started = Promise.withResolvers();
+  const result = Promise.withResolvers();
+  const f = fixture(t, () => { started.resolve(); return result.promise; });
+  const fields = { update_id: 90, message: { chat: { id: 1 }, text: '/weather Paris' } };
+  const first = f.update(fields);
+  await started.promise;
+  const duplicate = f.update(fields);
+  await new Promise(resolve => setImmediate(resolve));
+  result.resolve(Response.json({}, { status: 503 }));
+  for (const response of await Promise.all([first, duplicate, f.update(fields)])) assert.equal(response.status, 200);
+  assert.equal((await f.update(fields)).status, 200);
+  assert.equal(f.requests.length, 1);
+  assert.equal(f.replies.length, 1);
+  assert.equal(f.calls.filter(c => c.method === 'sendChatAction').length, 1);
+});
+
+test('logs outcomes without incoming content, profile, contacts or Telegram error descriptions', async t => {
+  const privateValues = ['Unlisted Person', 'private-handle', '+15550101234', 'private free text', 'secret-chat-812', '8675309'];
+  const f = fixture(t, undefined, ({ body }) => body.text?.startsWith('👋')
+    ? Response.json({ ok: false, description: privateValues.join(' ') }, { status: 403 }) : undefined);
+  const details = { chat: { id: 8675309, title: privateValues[4] }, from: { first_name: privateValues[0], username: privateValues[1] } };
+  for (const fields of [{ contact: { phone_number: privateValues[2] } }, { text: privateValues[3] }, { text: '/start' }]) {
+    assert.equal((await f.update({ message: { ...details, ...fields } })).status, 200);
+  }
+  const output = f.logs.join('\n');
+  assert.match(output, /delivered/);
+  assert.match(output, /rejected/);
+  for (const value of privateValues) assert.equal(output.includes(value), false);
+});
+
+test('retries a transient failure on a later chunk without repeating accepted text', async t => {
+  let sent = 0;
+  const f = fixture(t, undefined, () => ++sent === 2 ? Response.json({}, { status: 503 }) : undefined);
+  await f.delivery.handle(55, 1, undefined, async () => 'a'.repeat(4096) + 'tail');
+  await f.delivery.flush();
+  f.advance(1000);
+  await f.delivery.flush();
+  assert.deepEqual(f.replies, ['a'.repeat(4096), 'tail']);
 });

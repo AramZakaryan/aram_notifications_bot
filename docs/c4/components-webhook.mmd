@@ -13,14 +13,17 @@ flowchart LR
             cases["convertCurrency / getWeather"]:::inside
         end
         subgraph adapters["Adapters"]
+            delivery["Telegram delivery · SQLite<br/>Claims update IDs and saves pending replies"]:::inside
             sender["Telegram adapter<br/>sendChatAction / sendMessage"]:::inside
         end
     end
     http -->|"Mounts GET routes"| general
     http -->|"Mounts POST route"| webhook
-    webhook -->|"Dispatches new messages"| commands
+    webhook -->|"Claims update ID before running commands"| delivery
+    webhook -->|"Prepares reply for a new update"| commands
     commands -->|"Runs currency or weather use case"| cases
-    webhook -->|"Typing callback and final reply"| sender
+    webhook -->|"Typing status"| sender
+    delivery -->|"Sends saved reply and retries when due"| sender
     classDef inside fill:#e5f2ff,stroke:#39749b,color:#122c40
     classDef external fill:#f3f5f7,stroke:#77838e,color:#25313a
     classDef annotation fill:#fffbed,stroke:#ae9d63,color:#443d24

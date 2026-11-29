@@ -15,6 +15,7 @@ sequenceDiagram
     end
     participant F as WeatherAPI.com
     U->>P: /weather Paris
+    Note over P,T: Reserve the update ID before running the command.
     P->>P: Read city and chatId from the message
     P->>T: sendChatAction(chatId, "typing")
     T-->>U: Bot is typing…
@@ -25,5 +26,6 @@ sequenceDiagram
     W-->>A: Weather data
     A-->>P: Weather result
     P->>P: text = formatWeatherReply(result)
-    P->>T: sendMessage(chatId, text)
+    P->>T: Save reply and attempt sendMessage(chatId, text)
+    Note over T: On a temporary failure, retry the saved reply when due.
     T-->>U: Paris, France · 18 °C · Clear

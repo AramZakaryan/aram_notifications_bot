@@ -8,3 +8,5 @@ coverage/
 
 # Keep project-local agent files despite the global directory exclusion.
 !/.agents/
+
+/.bot-data/

@@ -12,6 +12,7 @@ flowchart LR
         register["Webhook setup CLI<br/>Node.js · runs on demand"]:::inside
         daemon["tailscaled<br/>Local proxy · terminates TLS"]:::inside
         bot["Hono bot server<br/>Node.js · 127.0.0.1:4400"]:::inside
+        store[("Reply delivery store<br/>SQLite · local disk")]:::inside
     end
     rates["Frankfurter<br/>Exchange rates"]:::external
     weather["WeatherAPI.com<br/>Current weather"]:::external
@@ -24,6 +25,7 @@ flowchart LR
     bot -->|"HTTPS replies and typing status"| telegram
     note1["Provider credentials<br/>Frankfurter requires no API key.<br/>WeatherAPI.com requires a key held in the<br/>bot environment."]:::annotation
     bot -.- note1
+    bot -->|"Claims update IDs and checkpoints delivery"| store
     classDef inside fill:#e5f2ff,stroke:#39749b,color:#122c40
     classDef external fill:#f3f5f7,stroke:#77838e,color:#25313a
     classDef annotation fill:#fffbed,stroke:#ae9d63,color:#443d24

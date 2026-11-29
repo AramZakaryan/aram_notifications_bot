@@ -18,6 +18,7 @@ This Telegram bot runs on Node.js 24 or later. Install dependencies with `pnpm i
 | `src/presentation/commands.ts` | Routes commands and formats Telegram replies in English. |
 | `src/application/` | Validates conversion and weather requests and returns channel-independent results. |
 | `src/adapters/` | Calls Telegram, Frankfurter and WeatherAPI.com. |
+| `src/adapters/telegram-delivery.ts` | Claims update IDs and stores pending replies in SQLite. Retries honor Telegram rate limits and resume after restart. |
 | `src/config/webhook.ts` | Defines the webhook path and validates the secret used by the server and registration CLI. |
 | `src/cli/set-webhook.ts` | Entry point for registering the public webhook URL with Telegram. |
 | `docs/spec/` | Requirements and acceptance criteria for currency conversion and weather lookup. |
@@ -34,3 +35,9 @@ Set `TELEGRAM_WEBHOOK_SECRET` in the local environment or ignored `.env` file. U
 Once the server and its public HTTPS tunnel are ready, set `PUBLIC_BASE_URL` to the public origin (including its external port) and `TELEGRAM_BOT_TOKEN` to the bot token. Run `pnpm run webhook:set` once to register the endpoint. Repeat when the address or secret changes. Starting the server does not register the webhook.
 
 Set `WEATHER_API_KEY` for weather lookups. Currency conversion uses Frankfurter without a key. Set `TELEGRAM_BOT_USERNAME` to the bot username without @ to ignore group commands addressed to other bots.
+
+## Reply delivery
+
+Run one bot per working directory and keep its private `.bot-data/` directory on persistent storage across restarts. The webhook reserves the update ID before command execution and saves the prepared reply before acknowledging a deferred delivery. A local timer checks for due replies every second. A 429 delays the next attempt by at least Telegram’s `retry_after`; network and server failures use exponential backoff. Accepted chunks are removed from the pending reply. Completed records retain only delivery metadata for 48 hours.
+
+Logs include delivery outcomes, update IDs, numeric error codes and retry delays. A timeout or process crash after Telegram accepts a message but before local confirmation can still cause a duplicate.

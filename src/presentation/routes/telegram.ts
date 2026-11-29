@@ -1,9 +1,10 @@
-import { sendMessage, sendTyping } from '../../adapters/telegram.ts';
+import type { TelegramDelivery } from '../../adapters/telegram-delivery.ts';
+import { sendTyping } from '../../adapters/telegram.ts';
 import { commandReply } from '../commands.ts';
 import { Hono } from 'hono';
 import { webhookPath } from '../../config/webhook.ts';
 
-export function createTelegramRoutes(webhookSecret: string) {
+export function createTelegramRoutes(webhookSecret: string, delivery: TelegramDelivery) {
   const routes = new Hono();
   routes.post(webhookPath, async (context) => {
     if (context.req.header('X-Telegram-Bot-Api-Secret-Token') !== webhookSecret) {
@@ -19,7 +20,6 @@ export function createTelegramRoutes(webhookSecret: string) {
     if (!Number.isSafeInteger(update?.update_id)) {
       return context.json({ error: 'Invalid Telegram update' }, 400);
     }
-    console.log(JSON.stringify(update, null, 2));
     const message = update.message;
     if (!message) return context.json({ ok: true });
     const chatId = message.chat?.id;
@@ -28,20 +28,15 @@ export function createTelegramRoutes(webhookSecret: string) {
     const threadId = message.message_thread_id;
     const text = typeof message.text === 'string' ? message.text : '';
     const firstName = typeof message.from?.first_name === 'string' ? message.from.first_name.trim() : '';
-    const reply = await commandReply(text, firstName, async () => {
-      try {
-        await sendTyping(chatId, threadId);
-      } catch {
-        console.warn('Could not show typing for update', update.update_id);
-      }
-    });
-    if (reply) {
-      try {
-        await sendMessage(chatId, reply, threadId);
-      } catch {
-        console.error('Could not deliver reply for update', update.update_id);
-      }
-    }
+    const accepted = await delivery.handle(update.update_id, chatId, threadId, () =>
+      commandReply(text, firstName, async () => {
+        try {
+          await sendTyping(chatId, threadId);
+        } catch {
+          console.warn('Could not show typing for update', update.update_id);
+        }
+      }));
+    if (!accepted) return context.json({ error: 'Update still being prepared' }, 503);
     return context.json({ ok: true });
   });
 
