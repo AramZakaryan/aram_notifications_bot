@@ -4,11 +4,13 @@ title: Checking the current weather (/weather)
 sequenceDiagram
     actor U as User
     participant B as Telegram bot
+    U->>B: /weather [city]
+    opt Typing status delivered
+        B-->>U: Bot is typing…
+    end
     alt City omitted
-        U->>B: /weather
         B-->>U: 🤔 Please enter a city name.<br/>Format: /weather #60;city#62;<br/>Example: /weather Paris
     else City supplied
-        U->>B: /weather #60;city#62;
         alt City found
             B-->>U: 🌤 Paris, France (2026-11-11 14:30)<br/>Overcast, 3°C (feels like -0.4°C)<br/>Wind 14.4 km/h, humidity 81%
         else City not found

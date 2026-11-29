@@ -2,7 +2,7 @@
   "name": "aram_notifications_bot",
   "version": "0.1.0",
   "private": true,
-  "description": "Log incoming Telegram text messages",
+  "description": "Telegram bot for currency conversion and current weather",
   "type": "module",
   "packageManager": "pnpm@11.25.0",
   "engines": {
@@ -14,7 +14,8 @@
     "dev:inspect": "node --inspect --watch --env-file-if-exists=.env src/index.ts",
     "dev:inspect:brk": "node --inspect-brk --watch --env-file-if-exists=.env src/index.ts",
     "webhook:set": "node --env-file-if-exists=.env src/cli/set-webhook.ts",
-    "check": "tsc --noEmit"
+    "check": "tsc --noEmit",
+    "test": "node --test"
   },
   "dependencies": {
     "@hono/node-server": "2.1.11",

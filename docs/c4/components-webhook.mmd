@@ -7,16 +7,23 @@ flowchart LR
             http["Hono server<br/>Starts the Node.js listener"]:::inside
             general["General routes<br/>GET /health and /echo"]:::inside
             webhook["Webhook handler<br/>Checks secret and update"]:::inside
+            commands["Command handler<br/>Routes messages and formats replies"]:::inside
+        end
+        subgraph application["Application"]
+            cases["convertCurrency / getWeather"]:::inside
         end
         subgraph adapters["Adapters"]
-            sender["Telegram adapter<br/>Sends the receipt to the chat"]:::inside
+            sender["Telegram adapter<br/>sendChatAction / sendMessage"]:::inside
         end
     end
     http -->|"Mounts GET routes"| general
     http -->|"Mounts POST route"| webhook
-    webhook -->|"After five seconds"| sender
+    webhook -->|"Dispatches new messages"| commands
+    commands -->|"Runs currency or weather use case"| cases
+    webhook -->|"Typing callback and final reply"| sender
     classDef inside fill:#e5f2ff,stroke:#39749b,color:#122c40
     classDef external fill:#f3f5f7,stroke:#77838e,color:#25313a
     classDef annotation fill:#fffbed,stroke:#ae9d63,color:#443d24
     style presentation fill:#e6f4fc,stroke:#83939e,color:#24323b
+    style application fill:#f1eafc,stroke:#83939e,color:#24323b
     style adapters fill:#e6f6eb,stroke:#83939e,color:#24323b

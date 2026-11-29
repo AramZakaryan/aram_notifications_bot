@@ -1,5 +1,5 @@
-import { setTimeout as delay } from 'node:timers/promises';
-import { sendReceipt } from '../../adapters/telegram.ts';
+import { sendMessage, sendTyping } from '../../adapters/telegram.ts';
+import { commandReply } from '../commands.ts';
 import { Hono } from 'hono';
 import { webhookPath } from '../../config/webhook.ts';
 
@@ -21,16 +21,25 @@ export function createTelegramRoutes(webhookSecret: string) {
     }
     console.log(JSON.stringify(update, null, 2));
     const message = update.message;
-    if (typeof message?.text === 'string' && message.text.length > 0) {
-      if (!Number.isSafeInteger(message.chat?.id)) {
-        return context.json({ error: 'Invalid Telegram chat' }, 400);
-      }
-      await delay(5000);
+    if (!message) return context.json({ ok: true });
+    const chatId = message.chat?.id;
+    if (!Number.isSafeInteger(chatId)) return context.json({ error: 'Invalid Telegram chat' }, 400);
+
+    const threadId = message.message_thread_id;
+    const text = typeof message.text === 'string' ? message.text : '';
+    const firstName = typeof message.from?.first_name === 'string' ? message.from.first_name.trim() : '';
+    const reply = await commandReply(text, firstName, async () => {
       try {
-        await sendReceipt(message.chat.id, message.text, message.message_thread_id);
+        await sendTyping(chatId, threadId);
       } catch {
-        console.error('Could not send Telegram receipt for update', update.update_id);
-        return context.json({ error: 'Telegram delivery failed' }, 502);
+        console.warn('Could not show typing for update', update.update_id);
+      }
+    });
+    if (reply) {
+      try {
+        await sendMessage(chatId, reply, threadId);
+      } catch {
+        console.error('Could not deliver reply for update', update.update_id);
       }
     }
     return context.json({ ok: true });

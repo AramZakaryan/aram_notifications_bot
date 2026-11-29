@@ -1,13 +1,14 @@
 ---
-title: Webhook application · Command components (target)
+title: Webhook application · Command components
 ---
 flowchart LR
     subgraph boundary0["Webhook application · Node.js / Hono"]
         subgraph presentation["Presentation"]
-            router["Command router<br/>Routes authenticated updates"]:::inside
+            router["Command router<br/>Parses commands and selects replies"]:::inside
+            help["Greeting and help<br/>/start and unrecognized input"]:::inside
+            formatter["Reply formatters<br/>formatCurrencyReply / formatWeatherReply"]:::inside
         end
         subgraph application["Application"]
-            help["Greeting and help<br/>/start and unrecognized input"]:::inside
             convert["Currency conversion<br/>Validates amount and codes"]:::inside
             forecast["Weather lookup<br/>Validates the city name"]:::inside
         end
@@ -21,6 +22,7 @@ flowchart LR
     router -->|"/weather"| forecast
     convert -->|"Looks up rate"| rates
     forecast -->|"Gets conditions"| weather
+    router -->|"Formats use-case results"| formatter
     classDef inside fill:#e5f2ff,stroke:#39749b,color:#122c40
     classDef external fill:#f3f5f7,stroke:#77838e,color:#25313a
     classDef annotation fill:#fffbed,stroke:#ae9d63,color:#443d24

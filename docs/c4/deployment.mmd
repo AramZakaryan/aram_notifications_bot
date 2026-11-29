@@ -1,5 +1,5 @@
 ---
-title: MacBook deployment · Current ingress and planned APIs
+title: MacBook deployment · Ingress and external APIs
 ---
 flowchart LR
     subgraph boundary0["Telegram infrastructure"]
@@ -13,16 +13,15 @@ flowchart LR
         daemon["tailscaled<br/>Local proxy · terminates TLS"]:::inside
         bot["Hono bot server<br/>Node.js · 127.0.0.1:4400"]:::inside
     end
-    rates["Frankfurter<br/>Planned · exchange rates"]:::external
-    weather["WeatherAPI.com<br/>Planned · current weather"]:::external
+    rates["Frankfurter<br/>Exchange rates"]:::external
+    weather["WeatherAPI.com<br/>Current weather"]:::external
     telegram -->|"HTTPS POST /telegram/webhook"| relay
     relay -->|"Encrypted tunnel"| daemon
     daemon -->|"HTTP over loopback"| bot
     register -.->|"HTTPS setWebhook"| telegram
     bot -->|"HTTPS rate lookup"| rates
     bot -->|"HTTPS weather"| weather
-    note0["Outbound requests<br/>The bot sends replies to Telegram via HTTPS<br/>sendMessage. The planned currency and<br/>weather requests originate from the same bot<br/>process."]:::annotation
-    bot -.- note0
+    bot -->|"HTTPS replies and typing status"| telegram
     note1["Provider credentials<br/>Frankfurter requires no API key.<br/>WeatherAPI.com requires a key held in the<br/>bot environment."]:::annotation
     bot -.- note1
     classDef inside fill:#e5f2ff,stroke:#39749b,color:#122c40
