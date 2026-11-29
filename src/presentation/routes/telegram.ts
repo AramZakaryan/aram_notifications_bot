@@ -1,9 +1,9 @@
-import type { TelegramDelivery } from '../../adapters/telegram-delivery.ts';
+import { sendMessage, sendTyping } from '../../adapters/telegram.ts';
 import { commandReply } from '../commands.ts';
 import { Hono } from 'hono';
 import { webhookPath } from '../../config/webhook.ts';
 
-export function createTelegramRoutes(webhookSecret: string, delivery: TelegramDelivery) {
+export function createTelegramRoutes(webhookSecret: string) {
   const routes = new Hono();
   routes.post(webhookPath, async (context) => {
     if (context.req.header('X-Telegram-Bot-Api-Secret-Token') !== webhookSecret) {
@@ -27,9 +27,21 @@ export function createTelegramRoutes(webhookSecret: string, delivery: TelegramDe
     const threadId = message.message_thread_id;
     const text = typeof message.text === 'string' ? message.text : '';
     const firstName = typeof message.from?.first_name === 'string' ? message.from.first_name.trim() : '';
-    const accepted = await delivery.handle(update.update_id, chatId, threadId, () =>
-      commandReply(text, firstName, () => delivery.showTyping(chatId, threadId)));
-    if (!accepted) return context.json({ error: 'Update still being prepared' }, 503);
+    const reply = await commandReply(text, firstName, async () => {
+      try {
+        await sendTyping(chatId, threadId);
+      } catch {
+        console.warn('Could not show typing for update', update.update_id);
+      }
+    });
+    if (reply) {
+      try {
+        await sendMessage(chatId, reply, threadId);
+        console.info('Telegram reply delivered', update.update_id);
+      } catch {
+        console.error('Could not deliver reply for update', update.update_id);
+      }
+    }
     return context.json({ ok: true });
   });
 

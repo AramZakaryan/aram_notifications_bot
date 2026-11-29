@@ -15,7 +15,6 @@ sequenceDiagram
     end
     participant F as Frankfurter
     U->>P: /convert 100 USD EUR
-    Note over P,T: Reserve the update ID before running the command.
     P->>T: sendChatAction(chatId, "typing")
     T-->>U: Bot is typing…
     P->>A: convertCurrency(100, "USD", "EUR")
@@ -30,6 +29,5 @@ sequenceDiagram
     A->>A: Multiply the amount by the rate
     A-->>P: Conversion result
     P->>P: text = formatCurrencyReply(result)
-    P->>T: Save reply and attempt sendMessage(chatId, text)
-    Note over T: On a temporary failure, retry the saved reply when due.
+    P->>T: sendMessage(chatId, text)
     T-->>U: 100 USD = 89.318 EUR<br/>Exchange rate on 2026-11-10: 1 USD = 0.89318 EUR
