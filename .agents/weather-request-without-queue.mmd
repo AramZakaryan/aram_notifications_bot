@@ -3,10 +3,16 @@ title: Weather request without a queue
 ---
 sequenceDiagram
     actor U as User
-    participant P as Presentation
-    participant A as Application (getWeather)
-    participant T as Telegram adapter
-    participant W as Weather adapter
+    box rgb(230,244,252) Presentation
+        participant P as Telegram command handler
+    end
+    box rgb(241,234,252) Application
+        participant A as getWeather
+    end
+    box rgb(230,246,235) Adapters
+        participant T as Telegram adapter
+        participant W as Weather adapter
+    end
     participant F as WeatherAPI.com
     U->>P: /weather Paris
     P->>P: Read city and chatId from the message

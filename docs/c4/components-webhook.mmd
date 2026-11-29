@@ -3,10 +3,14 @@ title: Webhook application · Components (current)
 ---
 flowchart LR
     subgraph boundary0["Webhook application · Node.js / Hono"]
-        http["Hono server<br/>Presentation<br/>Starts the Node.js listener"]:::inside
-        general["General routes<br/>Presentation<br/>GET /health and /echo"]:::inside
-        webhook["Webhook handler<br/>Presentation<br/>Checks secret and update"]:::inside
-        sender["Telegram adapter<br/>Adapters<br/>Sends the receipt to the chat"]:::inside
+        subgraph presentation["Presentation"]
+            http["Hono server<br/>Starts the Node.js listener"]:::inside
+            general["General routes<br/>GET /health and /echo"]:::inside
+            webhook["Webhook handler<br/>Checks secret and update"]:::inside
+        end
+        subgraph adapters["Adapters"]
+            sender["Telegram adapter<br/>Sends the receipt to the chat"]:::inside
+        end
     end
     http -->|"Mounts GET routes"| general
     http -->|"Mounts POST route"| webhook
@@ -14,3 +18,5 @@ flowchart LR
     classDef inside fill:#e5f2ff,stroke:#39749b,color:#122c40
     classDef external fill:#f3f5f7,stroke:#77838e,color:#25313a
     classDef annotation fill:#fffbed,stroke:#ae9d63,color:#443d24
+    style presentation fill:#e6f4fc,stroke:#83939e,color:#24323b
+    style adapters fill:#e6f6eb,stroke:#83939e,color:#24323b

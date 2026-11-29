@@ -3,12 +3,18 @@ title: Webhook application · Command components (target)
 ---
 flowchart LR
     subgraph boundary0["Webhook application · Node.js / Hono"]
-        router["Command router<br/>Presentation<br/>Routes authenticated updates"]:::inside
-        help["Greeting and help<br/>Application<br/>/start and unrecognized input"]:::inside
-        convert["Currency conversion<br/>Application<br/>Validates amount and codes"]:::inside
-        forecast["Weather lookup<br/>Application<br/>Validates the city name"]:::inside
-        rates["Exchange rate adapter<br/>Adapters<br/>Queries Frankfurter via HTTPS"]:::inside
-        weather["Weather adapter<br/>Adapters<br/>Queries WeatherAPI.com via HTTPS"]:::inside
+        subgraph presentation["Presentation"]
+            router["Command router<br/>Routes authenticated updates"]:::inside
+        end
+        subgraph application["Application"]
+            help["Greeting and help<br/>/start and unrecognized input"]:::inside
+            convert["Currency conversion<br/>Validates amount and codes"]:::inside
+            forecast["Weather lookup<br/>Validates the city name"]:::inside
+        end
+        subgraph adapters["Adapters"]
+            rates["Exchange rate adapter<br/>Queries Frankfurter via HTTPS"]:::inside
+            weather["Weather adapter<br/>Queries WeatherAPI.com via HTTPS"]:::inside
+        end
     end
     router -->|"Greeting or fallback"| help
     router -->|"/convert"| convert
@@ -18,3 +24,6 @@ flowchart LR
     classDef inside fill:#e5f2ff,stroke:#39749b,color:#122c40
     classDef external fill:#f3f5f7,stroke:#77838e,color:#25313a
     classDef annotation fill:#fffbed,stroke:#ae9d63,color:#443d24
+    style presentation fill:#e6f4fc,stroke:#83939e,color:#24323b
+    style application fill:#f1eafc,stroke:#83939e,color:#24323b
+    style adapters fill:#e6f6eb,stroke:#83939e,color:#24323b

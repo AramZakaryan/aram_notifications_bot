@@ -3,10 +3,16 @@ title: Currency conversion without a queue
 ---
 sequenceDiagram
     actor U as User
-    participant P as Presentation
-    participant A as Application (convertCurrency)
-    participant T as Telegram adapter
-    participant R as Exchange rate adapter
+    box rgb(230,244,252) Presentation
+        participant P as Telegram command handler
+    end
+    box rgb(241,234,252) Application
+        participant A as convertCurrency
+    end
+    box rgb(230,246,235) Adapters
+        participant T as Telegram adapter
+        participant R as Exchange rate adapter
+    end
     participant F as Frankfurter
     U->>P: /convert 100 USD EUR
     P->>T: sendChatAction(chatId, "typing")
