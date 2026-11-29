@@ -1,0 +1,18 @@
+---
+title: Comparing current weather in two cities (planned)
+---
+sequenceDiagram
+    actor U as User
+    participant B as Telegram bot
+    U->>B: /compare Paris | London
+    alt Invalid city pair or separator
+        B-->>U: Please enter two city names separated by |.<br/>Format and example
+    else Both readings available
+        B-->>U: Paris, France — Clear, 18°C, wind 20 km/h<br/>London, United Kingdom — Cloudy, 13°C, wind 12 km/h<br/>Paris is 5°C warmer. Wind is 8 km/h stronger in Paris.
+        Note over U,B: State ties separately for temperature and wind.
+    else One reading available
+        B-->>U: Show the available reading and the other city's error in input order.
+    else Neither reading available
+        B-->>U: Show each city's error in input order.
+    end
+    Note over U,B: Distinguish an unknown city from a service failure.

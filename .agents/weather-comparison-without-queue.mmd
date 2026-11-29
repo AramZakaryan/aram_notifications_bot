@@ -1,0 +1,40 @@
+---
+title: Weather comparison without a queue (planned)
+---
+sequenceDiagram
+    actor U as User
+    box rgb(230,244,252) Presentation
+        participant P as Telegram command handler
+    end
+    box rgb(241,234,252) Application
+        participant A as compareWeather
+    end
+    box rgb(230,246,235) Adapters
+        participant T as Telegram adapter
+        participant W as Weather adapter
+    end
+    participant F as WeatherAPI.com
+    U->>P: /compare Paris | London
+    P->>T: sendTyping(chatId)
+    P->>A: Compare the two city names
+    A->>A: Validate both names and the pair
+    alt Invalid input
+        A-->>P: Format error
+    else Valid input
+        par First city
+            A->>W: getCurrent(Paris)
+            W->>F: Request current weather
+            F-->>W: Weather or error
+            W-->>A: First outcome
+        and Second distinct city
+            A->>W: getCurrent(London)
+            W->>F: Request current weather
+            F-->>W: Weather or error
+            W-->>A: Second outcome
+        end
+        A->>A: Compare available readings when both succeeded
+        A-->>P: Ordered outcomes and differences
+    end
+    P->>P: Format comparison, partial result or error
+    P->>T: sendMessage(chatId, text)
+    T-->>U: One reply

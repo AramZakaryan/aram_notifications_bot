@@ -1,13 +1,13 @@
 ---
-title: Greeting a user (/start)
+title: Greeting a user (/start) · planned with /compare
 ---
 sequenceDiagram
     actor U as User
     participant B as Telegram bot
     U->>B: /start
     alt First name available
-        B-->>U: 👋 Hi, Anya! I can convert currencies and show you the current weather.<br/>Try one of these commands:<br/>/convert 100 USD EUR<br/>/weather Paris
+        B-->>U: 👋 Hi, Anya! I can convert currencies, show current weather and compare two cities.<br/>Try one of these commands:<br/>/convert 100 USD EUR<br/>/weather Paris<br/>/compare Paris | London
     else No first name
-        B-->>U: 👋 Hi! I can convert currencies and show you the current weather.<br/>Try one of these commands:<br/>/convert 100 USD EUR<br/>/weather Paris
+        B-->>U: 👋 Hi! I can convert currencies, show current weather and compare two cities.<br/>Try one of these commands:<br/>/convert 100 USD EUR<br/>/weather Paris<br/>/compare Paris | London
     end
     Note over U,B: Also accepts /START and /start@MyBot.

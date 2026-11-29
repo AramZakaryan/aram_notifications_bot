@@ -18,6 +18,8 @@ flowchart LR
     cli -->|"HTTPS setWebhook"| telegram
     note1["Commands<br/>/start greets the user. /convert converts an<br/>amount and /weather reports current<br/>conditions. Other messages receive help<br/>listing /convert and /weather."]:::annotation
     bot -.- note1
+    planned["Planned: /compare<br/>Compare current weather in two cities<br/>using WeatherAPI.com"]:::annotation
+    bot -.- planned
     classDef inside fill:#e5f2ff,stroke:#39749b,color:#122c40
     classDef external fill:#f3f5f7,stroke:#77838e,color:#25313a
     classDef annotation fill:#fffbed,stroke:#ae9d63,color:#443d24
