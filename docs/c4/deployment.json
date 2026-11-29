@@ -8,7 +8,7 @@
     "viewBox": [1280, 560],
     "views": [
       {"id":"delivery","label":"Message delivery","focus":["telegram","relay","daemon","bot"],"note":"Telegram posts each message update to /telegram/webhook. The bot checks the secret, logs the JSON and returns HTTP 200."},
-      {"id":"registration","label":"Webhook registration","focus":["register","telegram"],"note":"Run npm run webhook:set to register the public URL and webhook secret. The CLI exits after Telegram confirms registration."}
+      {"id":"registration","label":"Webhook registration","focus":["register","telegram"],"note":"Run pnpm run webhook:set to register the public URL and webhook secret. The CLI exits after Telegram confirms registration."}
     ]
   },
   "components": [
