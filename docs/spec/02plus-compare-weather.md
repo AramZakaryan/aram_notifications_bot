@@ -1,6 +1,6 @@
 # Compare current weather in two cities
 
-**Status:** Planned. Extends [current weather by city](02-weather.md).
+**Status:** Implemented. Extends [current weather by city](02-weather.md).
 
 A traveler choosing between two destinations can send one Telegram command to see the current conditions in both places, which is warmer, and where the wind is stronger.
 

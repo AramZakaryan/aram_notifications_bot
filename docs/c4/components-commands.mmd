@@ -6,11 +6,11 @@ flowchart LR
         subgraph presentation["Presentation"]
             router["Command router<br/>Parses commands and selects replies"]:::inside
             help["Greeting and help<br/>/start and unrecognized input"]:::inside
-            formatter["Reply formatters<br/>Currency and weather replies<br/>Comparison reply planned"]:::inside
+            formatter["Reply formatters<br/>Currency and weather replies<br/>Comparison summaries"]:::inside
         end
         subgraph application["Application"]
             convert["Currency conversion<br/>Validates amount and codes"]:::inside
-            compare["Weather comparison (planned)<br/>Combines two city outcomes"]:::inside
+            compare["Weather comparison<br/>Combines two city outcomes"]:::inside
             forecast["Weather lookup<br/>Validates the city name"]:::inside
         end
         subgraph adapters["Adapters"]
@@ -21,8 +21,8 @@ flowchart LR
     router -->|"Greeting or fallback"| help
     router -->|"/convert"| convert
     router -->|"/weather"| forecast
-    router -.->|"/compare (planned)"| compare
-    compare -.->|"Parallel lookups for distinct cities"| weather
+    router -->|"/compare"| compare
+    compare -->|"Parallel lookups for distinct cities"| weather
     convert -->|"Looks up rate"| rates
     forecast -->|"Gets conditions"| weather
     router -->|"Formats use-case results"| formatter

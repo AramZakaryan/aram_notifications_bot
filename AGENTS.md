@@ -4,7 +4,7 @@ This Telegram bot runs on Node.js 24 or later. Install dependencies with `pnpm i
 
 - `GET /health` returns `{"status":"ok"}`.
 - `GET /echo?text=hello` returns `{"text":"hello"}`.
-- `POST /telegram/webhook` verifies the Telegram secret and handles new messages with `/start`, `/convert`, `/weather` or the command list. Edited messages are ignored.
+- `POST /telegram/webhook` verifies the Telegram secret and handles new messages with `/start`, `/convert`, `/weather`, `/compare` or the command list. Edited messages are ignored.
 - Run `pnpm run check` after changing TypeScript sources. Run `pnpm test` to exercise the webhook with synthetic updates and mocked providers.
 
 ## Project structure

@@ -2,8 +2,8 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { createTelegramRoutes } from '../src/presentation/routes/telegram.ts';
 
-const greeting = 'I can convert currencies and show you the current weather.';
-const help = 'Happy to help! Choose a command:\n/convert <amount> <source currency> <target currency> — convert currencies, e.g. /convert 100 USD EUR\n/weather <city> — current weather, e.g. /weather Paris';
+const greeting = 'I can convert currencies, show current weather and compare two cities.';
+const help = 'Happy to help! Choose a command:\n/convert <amount> <source currency> <target currency> — convert currencies, e.g. /convert 100 USD EUR\n/weather <city> — current weather, e.g. /weather Paris\n/compare <first city> | <second city> — compare weather, e.g. /compare Paris | London';
 
 function fixture(t, provider, telegram) {
   let nextId = 1;
@@ -50,7 +50,7 @@ process.env.WEATHER_API_KEY = 'test-key';
 test('routes greetings, unknown commands and media, and ignores edits and foreign commands', async t => {
   const { message, update, calls, requests } = fixture(t);
   assert.equal(await message('  /START@mybot  ', { from: { first_name: 'Anya' } }),
-    `👋 Hi, Anya! ${greeting}\nTry one of these commands:\n/convert 100 USD EUR\n/weather Paris`);
+    `👋 Hi, Anya! ${greeting}\nTry one of these commands:\n/convert 100 USD EUR\n/weather Paris\n/compare Paris | London`);
   assert.ok((await message('/start')).startsWith('👋 Hi!'));
   for (const input of ['hello', '/foo', undefined]) assert.equal(await message(input, { sticker: {} }), help);
   assert.equal(await message('/weather@OtherBot Paris'), undefined);
@@ -140,4 +140,61 @@ test('weather accepts international place names and punctuation', async t => {
   }
   assert.deepEqual(f.requests.map(url => url.searchParams.get('q')),
     ['Երևան', 'São Paulo', 'St. John’s', 'Aix-en-Provence', 'Paris, France', 'नई दिल्ली']);
+});
+
+function weather(city, temperature, wind) {
+  return Response.json({
+    location: { name: city, country: 'US', localtime: '2026-11-11 14:30' },
+    current: { condition: { text: 'Clear' }, temp_c: temperature, feelslike_c: temperature, wind_kph: wind, humidity: 60 },
+  });
+}
+
+test('compares two concurrent lookups in input order and replies in the original topic', async t => {
+  const first = Promise.withResolvers();
+  const second = Promise.withResolvers();
+  const f = fixture(t, url => url.searchParams.get('q') === 'New York' ? first.promise : second.promise);
+  const reply = f.message('/COMPARE@MyBot New York  |  Los Angeles');
+  await new Promise(resolve => setImmediate(resolve));
+  assert.deepEqual(f.requests.map(url => url.searchParams.get('q')), ['New York', 'Los Angeles']);
+  second.resolve(weather('Los Angeles', 18.1, 10));
+  first.resolve(weather('New York', 12.7, 18));
+  assert.equal(await reply, 'New York, US — Clear, 12.7°C, wind 18 km/h\nLos Angeles, US — Clear, 18.1°C, wind 10 km/h\nLos Angeles is 5.4°C warmer. Wind is 8 km/h stronger in New York.');
+  assert.deepEqual(f.calls.map(c => [c.method, c.body.chat_id, c.body.message_thread_id]),
+    [['sendChatAction', -42, 5], ['sendMessage', -42, 5]]);
+});
+
+test('validates both cities before looking up either one', async t => {
+  const f = fixture(t);
+  for (const input of ['', 'Paris London', '| London', 'Paris |', 'Paris || Rome', 'Paris | Rome | London', 'Paris | auto:ip', '8.8.8.8 | Paris']) {
+    assert.equal(await f.message('/compare ' + input),
+      'Please enter two city names separated by |.\nFormat: /compare <first city> | <second city>\nExample: /compare New York | Los Angeles');
+  }
+  assert.equal(f.requests.length, 0);
+});
+
+test('handles identical cities with one request and evaluates each tie independently', async t => {
+  const f = fixture(t, url => {
+    const city = url.searchParams.get('q');
+    return weather(city, city === 'Rome' ? 21 : 18, city === 'London' ? 10 : 12);
+  });
+  assert.match(await f.message('/compare Paris|pARis'), /Both cities have the same temperature\. Wind speed is the same in both cities\.$/);
+  assert.equal(f.requests.length, 1);
+  assert.match(await f.message('/compare Paris|London'), /Both cities have the same temperature\. Wind is 2 km\/h stronger in Paris\.$/);
+  assert.match(await f.message('/compare Paris|Rome'), /Rome is 3°C warmer\. Wind speed is the same in both cities\.$/);
+});
+
+test('reports lookup failures on either side without losing the available reading', async t => {
+  const f = fixture(t, url => {
+    switch (url.searchParams.get('q')) {
+      case 'Paris': return weather('Paris', 18, 12);
+      case 'Unknown': return Response.json({ error: { code: 1006 } }, { status: 400 });
+      default: throw new Error('timeout');
+    }
+  });
+  const paris = 'Paris, US — Clear, 18°C, wind 12 km/h';
+  const unknown = "Couldn't find the city “Unknown”.";
+  const timeout = 'Weather unavailable for Rome. Please try again later.';
+  assert.equal(await f.message('/compare Unknown | Paris'), unknown + '\n' + paris);
+  assert.equal(await f.message('/compare Paris | Rome'), paris + '\n' + timeout);
+  assert.equal(await f.message('/compare Rome | Unknown'), timeout + '\n' + unknown);
 });
