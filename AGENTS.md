@@ -38,6 +38,6 @@ Set `WEATHER_API_KEY` for weather lookups. Currency conversion uses Frankfurter 
 
 ## Reply delivery
 
-Run one bot per working directory and keep its private `.bot-data/` directory on persistent storage across restarts. The webhook reserves the update ID before command execution and saves the prepared reply before acknowledging a deferred delivery. A local timer checks for due replies every second. A 429 delays the next attempt by at least Telegram’s `retry_after`; network and server failures use exponential backoff. Accepted chunks are removed from the pending reply. Completed records retain only delivery metadata for 48 hours.
+Run one bot per working directory and keep its private `.bot-data/` directory on persistent storage across restarts. The webhook reserves the update ID before command execution and saves the prepared reply before acknowledging a deferred delivery. A local timer checks for due replies every second. A 429 from either Telegram method pauses replies and typing actions across all chats for at least `retry_after`, including after restart. Replies remain pending. Typing actions are skipped. Network and server failures during reply delivery use exponential backoff. Accepted chunks are removed from the pending reply. Completed records retain only delivery metadata for 48 hours.
 
 Logs include delivery outcomes, update IDs, numeric error codes and retry delays. A timeout or process crash after Telegram accepts a message but before local confirmation can still cause a duplicate.

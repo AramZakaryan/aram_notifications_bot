@@ -1,5 +1,4 @@
 import type { TelegramDelivery } from '../../adapters/telegram-delivery.ts';
-import { sendTyping } from '../../adapters/telegram.ts';
 import { commandReply } from '../commands.ts';
 import { Hono } from 'hono';
 import { webhookPath } from '../../config/webhook.ts';
@@ -29,13 +28,7 @@ export function createTelegramRoutes(webhookSecret: string, delivery: TelegramDe
     const text = typeof message.text === 'string' ? message.text : '';
     const firstName = typeof message.from?.first_name === 'string' ? message.from.first_name.trim() : '';
     const accepted = await delivery.handle(update.update_id, chatId, threadId, () =>
-      commandReply(text, firstName, async () => {
-        try {
-          await sendTyping(chatId, threadId);
-        } catch {
-          console.warn('Could not show typing for update', update.update_id);
-        }
-      }));
+      commandReply(text, firstName, () => delivery.showTyping(chatId, threadId)));
     if (!accepted) return context.json({ error: 'Update still being prepared' }, 503);
     return context.json({ ok: true });
   });

@@ -67,6 +67,7 @@ Use `/weather <city>`, for example `/weather Paris`.
 
 - **FR-2.1.** Treat all text after the command as the city name, including multiple words such as `New York`.
 - **FR-2.2.** Accept city names in any language the provider recognizes, including at least English.
+- **FR-2.3.** Accept city names with Unicode letters, accents, spaces, hyphens, apostrophes, commas and periods. Reject provider selectors, IP addresses and coordinates locally with the city-not-found reply.
 
 | Field in a successful reply | Example |
 |---|---|

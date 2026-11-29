@@ -193,3 +193,95 @@ test('retries a transient failure on a later chunk without repeating accepted te
   await f.delivery.flush();
   assert.deepEqual(f.replies, ['a'.repeat(4096), 'tail']);
 });
+
+test('a bot cooldown survives restart and applies across chats and topics', async t => {
+  const dir = mkdtempSync(join(tmpdir(), 'telegram-cooldown-'));
+  const path = join(dir, 'bot.sqlite');
+  const f = fixture(t, undefined, () => f.calls.length === 1
+    ? Response.json({ parameters: { retry_after: 30 } }, { status: 429 }) : undefined, path);
+  await f.delivery.handle(1, -42, 1, async () => 'first');
+  f.delivery.db.close();
+  const resumed = new TelegramDelivery(path, f.now);
+  try {
+    f.advance(100);
+    await resumed.handle(2, -42, 2, async () => 'second');
+    f.advance(100);
+    await resumed.handle(3, -42, undefined, async () => 'third');
+    await resumed.handle(4, -43, undefined, async () => 'other chat');
+    f.advance(29799);
+    await resumed.flush();
+    assert.deepEqual(f.calls.map(c => c.body.text), ['first']);
+    f.advance(1);
+    await resumed.flush();
+    assert.deepEqual(f.replies.sort(), ['first', 'other chat', 'second', 'third']);
+  } finally {
+    resumed.db.close();
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test('a 429 inside a flush gates the batch and later flushes across chats', async t => {
+  let phase = 'seed';
+  const f = fixture(t, undefined, () => {
+    if (phase === 'seed') return Response.json({}, { status: 503 });
+    if (phase === 'limit') {
+      phase = 'open';
+      return Response.json({ parameters: { retry_after: 30 } }, { status: 429 });
+    }
+  });
+  for (let id = 1; id <= 34; id++) {
+    await f.delivery.handle(id, id === 34 ? 2 : 1, undefined, async () => String(id));
+  }
+  f.advance(1000);
+  phase = 'limit';
+  const before = f.calls.length;
+  await f.delivery.flush();
+  await f.delivery.flush();
+  assert.deepEqual(f.calls.slice(before).map(call => call.body.chat_id), [1]);
+});
+
+for (const limitedMethod of ['sendChatAction', 'sendMessage']) {
+  test(`a 429 from ${limitedMethod} suspends typing and replies across chats`, async t => {
+    let limited = false;
+    const f = fixture(t, undefined, ({ method }) => {
+      if (!limited && method === limitedMethod) {
+        limited = true;
+        return Response.json({ parameters: { retry_after: 30 } }, { status: 429 });
+      }
+    });
+    const command = '/convert 1 EUR EUR';
+    await f.message(command);
+    const before = f.calls.length;
+    for (const id of [-43, -44]) {
+      f.advance(100);
+      await f.message(command, { chat: { id } });
+    }
+    f.advance(29799);
+    await f.delivery.flush();
+    assert.equal(f.calls.length, before);
+    f.advance(1);
+    await f.delivery.flush();
+    assert.equal(f.replies.length, 3);
+    assert.equal(f.calls.filter(c => c.method === 'sendChatAction').length, 1);
+    await f.message(command);
+    assert.deepEqual(f.calls.slice(-2).map(c => c.method), ['sendChatAction', 'sendMessage']);
+  });
+}
+
+test('weather rejects provider selectors, IPs and coordinates before a lookup', async t => {
+  const f = fixture(t);
+  for (const location of ['auto:ip', 'AuTo:IP', '8.8.8.8', '2001:db8::1', '-12.5, 45.6',
+    'iata:CDG', 'metar:EGLL', 'id:123', 'bulk', '...']) {
+    assert.ok((await f.message('/weather ' + location)).startsWith(`❌ Couldn't find the city “${location}”.`));
+  }
+  assert.equal(f.requests.length, 0);
+});
+
+test('weather accepts international place names and punctuation', async t => {
+  const f = fixture(t);
+  for (const city of ['Երևան', 'São Paulo', 'St. John’s', 'Aix-en-Provence', 'Paris, France', 'नई दिल्ली']) {
+    await f.message('/weather ' + city);
+  }
+  assert.deepEqual(f.requests.map(url => url.searchParams.get('q')),
+    ['Երևան', 'São Paulo', 'St. John’s', 'Aix-en-Provence', 'Paris, France', 'नई दिल्ली']);
+});

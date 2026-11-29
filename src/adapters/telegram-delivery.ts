@@ -1,9 +1,14 @@
 import { DatabaseSync } from 'node:sqlite';
 import { randomUUID } from 'node:crypto';
-import { sendMessage, TelegramError } from './telegram.ts';
+import { sendMessage, sendTyping, TelegramError } from './telegram.ts';
 
 const leaseMs = 60_000;
 const retentionMs = 48 * 60 * 60 * 1000;
+
+// Telegram omits the scope of a 429. Any active deadline pauses this bot.
+const botAvailable = `NOT EXISTS (
+  SELECT 1 FROM chat_cooldowns WHERE until_ms > ?
+)`;
 
 export class TelegramDelivery {
   readonly db: DatabaseSync;
@@ -21,8 +26,26 @@ export class TelegramDelivery {
         id INTEGER PRIMARY KEY, state TEXT NOT NULL, due INTEGER NOT NULL, owner TEXT,
         chat INTEGER, topic INTEGER, reply TEXT, attempts INTEGER NOT NULL DEFAULT 0
       );
+      CREATE TABLE IF NOT EXISTS chat_cooldowns (chat INTEGER PRIMARY KEY, until_ms INTEGER NOT NULL);
       CREATE INDEX IF NOT EXISTS deliveries_due ON deliveries(state, due);
     `);
+  }
+
+  private pause(chat: number, until: number) {
+    this.db.prepare(`INSERT INTO chat_cooldowns (chat, until_ms) VALUES (?, ?)
+      ON CONFLICT(chat) DO UPDATE SET until_ms=MAX(until_ms, excluded.until_ms)`).run(chat, until);
+  }
+
+  async showTyping(chat: number, topic?: number) {
+    if (!this.db.prepare(`SELECT 1 WHERE ${botAvailable}`).get(this.now())) return;
+    try {
+      await sendTyping(chat, topic);
+    } catch (error) {
+      if (error instanceof TelegramError && error.status === 429) {
+        this.pause(chat, this.now() + Math.max(1, error.retryAfter) * 1000);
+      }
+      console.warn('Telegram typing action unavailable');
+    }
   }
 
   handle(id: number, chat: number, topic: number | undefined, prepare: () => Promise<string | undefined>) {
@@ -68,8 +91,9 @@ export class TelegramDelivery {
   private async deliver(id: number) {
     const owner = randomUUID();
     // A crashed sender becomes eligible again after the lease, including after restart.
-    const row = this.db.prepare(`UPDATE deliveries SET due=?, owner=? WHERE id=? AND state='pending' AND due<=?
-      RETURNING chat, topic, reply, attempts`).get(this.now() + leaseMs, owner, id, this.now());
+    const now = this.now();
+    const row = this.db.prepare(`UPDATE deliveries SET due=?, owner=? WHERE id=? AND state='pending' AND due<=? AND ${botAvailable}
+      RETURNING chat, topic, reply, attempts`).get(now + leaseMs, owner, id, now, now);
     if (!row) return;
     const characters = Array.from(String(row.reply));
     const chunk = characters.slice(0, 4096).join('');
@@ -84,8 +108,10 @@ export class TelegramDelivery {
       }
       const backoff = Math.min(300, 2 ** Math.min(Number(row.attempts), 9));
       const delay = Math.max(backoff, error instanceof TelegramError ? error.retryAfter : 0);
+      const due = this.now() + delay * 1000;
+      if (status === 429) this.pause(Number(row.chat), due);
       this.db.prepare(`UPDATE deliveries SET attempts=attempts+1, due=?, owner=NULL WHERE id=? AND owner=?`)
-        .run(this.now() + delay * 1000, id, owner);
+        .run(due, id, owner);
       console.warn('Telegram delivery deferred', id, status, delay);
       return;
     }
@@ -103,7 +129,9 @@ export class TelegramDelivery {
     const now = this.now();
     this.db.prepare("DELETE FROM deliveries WHERE state='done' AND due<=?").run(now);
     this.db.prepare("DELETE FROM deliveries WHERE state='preparing' AND due<?").run(now - retentionMs);
-    const rows = this.db.prepare("SELECT id FROM deliveries WHERE state='pending' AND due<=? ORDER BY due LIMIT 32").all(now);
+    this.db.prepare('DELETE FROM chat_cooldowns WHERE until_ms<=?').run(now);
+    const rows = this.db.prepare(`SELECT id FROM deliveries WHERE state='pending' AND due<=? AND ${botAvailable}
+      ORDER BY due LIMIT 32`).all(now, now);
     for (const row of rows) await this.deliver(Number(row.id));
   }
 }
