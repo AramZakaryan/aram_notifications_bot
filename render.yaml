@@ -12,12 +12,3 @@ services:
       corepack pnpm test
     startCommand: corepack pnpm start
     healthCheckPath: /health
-    envVars:
-      - key: TELEGRAM_BOT_TOKEN
-        sync: false
-      - key: TELEGRAM_WEBHOOK_SECRET
-        sync: false
-      - key: WEATHER_API_KEY
-        sync: false
-      - key: TELEGRAM_BOT_USERNAME
-        sync: false
