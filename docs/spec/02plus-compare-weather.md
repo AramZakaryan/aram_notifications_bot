@@ -53,4 +53,4 @@ Use mocked readings and failures in acceptance tests so results are independent 
 
 ## Diagrams
 
-[User scenario](../use-cases/user/uc-compare-weather.png) · [Command components](../c4/components-commands.png) · [Technical sequence](../../.agents/weather-comparison-without-queue.png)
+[User scenario](../use-cases/user/uc-compare-weather.png) · [Command components](../c4/components-commands.png) · [Technical sequence](../../agents/weather-comparison-without-queue.png)

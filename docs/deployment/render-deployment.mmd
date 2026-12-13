@@ -1,0 +1,23 @@
+---
+title: Render · Automatic deployment from main
+---
+sequenceDiagram
+    actor D as Developer
+    participant G as GitHub
+    participant R as Render
+    participant B as New bot instance
+    D->>G: git push origin main
+    G->>R: Push event
+    R->>G: Fetch the pushed revision
+    G-->>R: Source code and render.yaml
+    Note over G,R: Blueprint sets build and start commands
+    R->>R: corepack pnpm install --frozen-lockfile --prod=false
+    R->>R: corepack pnpm run check
+    R->>R: corepack pnpm test
+    Note over R,B: Proceed only if all steps pass
+    R->>B: Mount .env.local from Secret Files
+    R->>B: corepack pnpm start
+    B->>B: Load .env.local and listen on 0.0.0.0:$PORT
+    R->>B: GET /health
+    B-->>R: 200 OK
+    R->>R: Route traffic to the healthy instance

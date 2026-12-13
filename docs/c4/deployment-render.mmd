@@ -1,0 +1,33 @@
+---
+title: Render deployment · Telegram currency and weather bot
+---
+flowchart LR
+    subgraph laptop["Developer machine"]
+        cli["Registration CLI<br/>pnpm run webhook:set"]:::inside
+    end
+    telegram["Telegram Bot API"]:::external
+    github["GitHub<br/>main · render.yaml"]:::external
+    subgraph render["Render · Frankfurt"]
+        blueprint["Blueprint<br/>Web service configuration"]:::inside
+        secrets["Secret Files<br/>.env.local"]:::annotation
+        checks["Health checks"]:::inside
+        subgraph service["Web service · Free"]
+            bot["Hono bot server<br/>Node.js 24 · 0.0.0.0:$PORT"]:::inside
+        end
+    end
+    rates["Frankfurter<br/>Exchange rates"]:::external
+    weather["WeatherAPI.com<br/>Current weather"]:::external
+    cli -.->|"HTTPS setWebhook<br/>Render URL and secret"| telegram
+    telegram -->|"HTTPS POST /telegram/webhook"| bot
+    bot -->|"HTTPS replies and typing status"| telegram
+    github -.->|"Sync render.yaml"| blueprint
+    blueprint -.->|"Configure build and start"| bot
+    secrets -.->|"Load at startup"| bot
+    checks -->|"GET /health"| bot
+    bot -->|"HTTPS rate lookup"| rates
+    bot -->|"HTTPS weather lookup"| weather
+    classDef inside fill:#e5f2ff,stroke:#39749b,color:#122c40
+    classDef external fill:#f3f5f7,stroke:#77838e,color:#25313a
+    classDef annotation fill:#fffbed,stroke:#ae9d63,color:#443d24
+    style render fill:#f4f8fc,stroke:#83939e,color:#24323b
+    style service fill:#e6f6eb,stroke:#83939e,color:#24323b

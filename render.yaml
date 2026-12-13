@@ -6,6 +6,12 @@ services:
     region: frankfurt
     branch: main
     autoDeployTrigger: commit
+    buildFilter:
+      ignoredPaths:
+        - docs/**
+        - agents/**
+        - AGENTS.md
+        - README.md
     buildCommand: >-
       corepack pnpm install --frozen-lockfile --prod=false &&
       corepack pnpm run check &&

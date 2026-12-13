@@ -10,7 +10,7 @@ flowchart LR
             commands["Command handler<br/>Routes messages and formats replies"]:::inside
         end
         subgraph application["Application"]
-            cases["convertCurrency / getWeather"]:::inside
+            cases["convertCurrency<br/>getWeather<br/>compareWeather"]:::inside
         end
         subgraph adapters["Adapters"]
             sender["Telegram adapter<br/>sendChatAction / sendMessage"]:::inside
