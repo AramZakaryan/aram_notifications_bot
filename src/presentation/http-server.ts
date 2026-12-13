@@ -14,7 +14,8 @@ export async function startHttpServer(port: number, webhookSecret: string) {
   app.route('/', createTelegramRoutes(webhookSecret));
   app.notFound((context) => context.json({ error: 'Not Found' }, 404));
 
-  const server = serve({ fetch: app.fetch, port, hostname: '127.0.0.1' });
+  const hostname = process.env.RENDER === 'true' ? '0.0.0.0' : '127.0.0.1';
+  const server = serve({ fetch: app.fetch, port, hostname });
   await once(server, 'listening');
   return server;
 }

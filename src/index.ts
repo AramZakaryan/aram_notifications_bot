@@ -7,4 +7,4 @@ const address = server.address();
 if (!address || typeof address === 'string') {
   throw new Error('The health server did not bind to a TCP port.');
 }
-console.log(`Health endpoint: http://127.0.0.1:${address.port}/health`);
+console.log(`Health endpoint: http://${address.address}:${address.port}/health`);

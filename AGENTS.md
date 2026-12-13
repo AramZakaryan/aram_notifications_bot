@@ -38,3 +38,11 @@ Set `WEATHER_API_KEY` for weather lookups. Currency conversion uses Frankfurter 
 ## Reply delivery
 
 The webhook sends each reply directly to Telegram during request handling. Logs record delivery outcomes and update IDs. A failed send is logged and the webhook acknowledges the update.
+
+## Render deployment
+
+Connect this repository as a Render Blueprint using `render.yaml`. Set the bot token, webhook secret, weather API key and bot username in Render. Keep `.env.local` on the development machine.
+
+Each push to `main` triggers a Render build. Corepack uses the pnpm version from `package.json`. The build installs dependencies, checks TypeScript and runs the tests in order. A failed step stops deployment. On Render the server listens on `0.0.0.0` using the assigned `PORT`. Render checks `/health` before routing traffic.
+
+After the first successful deploy, run `PUBLIC_BASE_URL=https://your-service.onrender.com pnpm run webhook:set` locally with the same bot token and secret as Render. Replace the example URL with the actual Render origin. This switches Telegram delivery from the local tunnel to Render.
