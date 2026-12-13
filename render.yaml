@@ -10,8 +10,7 @@ services:
       ignoredPaths:
         - docs/**
         - agents/**
-        - AGENTS.md
-        - README.md
+        - "**/*.md"
     buildCommand: >-
       corepack pnpm install --frozen-lockfile --prod=false &&
       corepack pnpm run check &&
