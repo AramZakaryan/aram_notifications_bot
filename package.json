@@ -9,11 +9,11 @@
     "node": ">=24"
   },
   "scripts": {
-    "start": "node --env-file-if-exists=.env src/index.ts",
-    "dev": "node --watch --env-file-if-exists=.env src/index.ts",
-    "dev:inspect": "node --inspect --watch --env-file-if-exists=.env src/index.ts",
-    "dev:inspect:brk": "node --inspect-brk --watch --env-file-if-exists=.env src/index.ts",
-    "webhook:set": "node --env-file-if-exists=.env src/cli/set-webhook.ts",
+    "start": "node --env-file-if-exists=.env.local src/index.ts",
+    "dev": "node --watch --env-file-if-exists=.env.local src/index.ts",
+    "dev:inspect": "node --inspect --watch --env-file-if-exists=.env.local src/index.ts",
+    "dev:inspect:brk": "node --inspect-brk --watch --env-file-if-exists=.env.local src/index.ts",
+    "webhook:set": "node --env-file-if-exists=.env.local src/cli/set-webhook.ts",
     "check": "tsc --noEmit",
     "test": "node --test"
   },

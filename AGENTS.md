@@ -29,7 +29,7 @@ At the repository root, `package.json` defines scripts and dependencies, `pnpm-l
 
 ## Webhook setup
 
-Set `TELEGRAM_WEBHOOK_SECRET` in the local environment or ignored `.env` file. Use a random secret of up to 256 letters, digits, underscores or hyphens. Keep the secret and bot token out of source control and logs.
+Set `TELEGRAM_WEBHOOK_SECRET` in the local environment or ignored `.env.local` file. Use a random secret of up to 256 letters, digits, underscores or hyphens. Keep the secret and bot token out of source control and logs.
 
 Once the server and its public HTTPS tunnel are ready, set `PUBLIC_BASE_URL` to the public origin (including its external port) and `TELEGRAM_BOT_TOKEN` to the bot token. Run `pnpm run webhook:set` once to register the endpoint. Repeat when the address or secret changes. Starting the server does not register the webhook.
 
